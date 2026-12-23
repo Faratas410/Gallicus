@@ -13,6 +13,9 @@ on:
           - full
   push:
     branches: [main]
+    # Proposte Markdown separate; i contratti attivi in docs/ restano verificati.
+    paths-ignore:
+      - 'Dot/**/*.md'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.run_id }}

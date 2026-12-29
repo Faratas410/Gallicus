@@ -2,7 +2,7 @@
 
 ## Stato corrente
 
-**17 dicembre 2026 · Core Playable Candidate · CP-03 aperto, go bloccato.** La prima prova si è interrotta prima della firma. Il giocatore ha segnalato una rottura fra intro, dialogo e scelta e non ha capito cosa fare. La prova non permette ancora di giudicare il rischio o la voglia di ripetere il giro.
+**17 dicembre 2026 · Core Playable Candidate · CP-03 aperto, go bloccato.** Nel [retest CP03-P1-R1](playtest_feedback_log.md) su `62c0c90` la stessa persona ha concluso tre arene e rilanciato due volte. Il giudizio resta negativo su comprensione, aspetto e motivo per giocare. La causa precisa è da verificare.
 
 | Evidenza | A cosa si riferisce | Cosa resta da fare |
 | --- | --- | --- |
@@ -12,7 +12,7 @@
 
 ## Prossimo step operativo
 
-1. **Riprogettare il percorso con Neon.** Seguire il [mandato](Neon/README.md). Prima rendere giocabile l’ingresso fino alla risposta della firma. Poi completare rito, campagna, sceneggiatura e rifinitura audiovisiva. Codex revisiona il diff e le prove rispetto alla base. Conservare il profilo 1.
+1. **Riesaminare il primo giro dopo le [tre passate](Neon/08_REVISIONE_PASSATA_3.md).** Ricostruire cosa la persona cercava di ottenere, quale azione pensava di controllare e come ha interpretato l'esito. Usare il caso concreto del terzo patto riuscito con zero Gloria finale. Verificare insieme la leggibilità della scena e il valore della decisione prima di un altro intervento esteso. Conservare entrambi i profili 1.
 2. **Identificare e verificare il nuovo candidato.** Registrare commit, diff, manifest e hash dell’export Windows x64. Provare l’EXE fuori dall’editor. Separare le prove da sorgenti con `PLAYTEST_GALLICUS.cmd`. Sullo stesso commit eseguire il checkpoint Linux `full` tramite `workflow_dispatch`. Conservare esiti di `static_contracts`, `runtime_routes` e `visual_stage`. Seguire il [piano dei test](testing.md) per input, ripresa, lingue e accessibilità.
 3. **Osservare tre sessioni da 2–3 minuti.** Verificare il primo giro dalla firma al responso e alla scelta sulla posta. Annotare anche i passaggi non raggiunti. Completare a parte mouse e tastiera, 1280×720 e 1920×1080, IT/EN/ES, movimento ridotto e ripresa. Usare la [guida](playtest_guide.md). Raccogliere anche abbandoni e aiuti nel [registro](playtest_feedback_log.md). La preparazione può procedere mentre gira la CI.
 4. **Registrare la decisione.** Per il go servono le prove tecniche e umane richieste, con esito esplicito. Se il giocatore si blocca, fraintende una scelta decisiva o perde progressi, classificare il problema, correggerlo e ripetere il tratto interessato prima di decidere. In assenza di prove CP-03 resta aperto. Con no-go si torna al nucleo. Con go si passa alla campagna.

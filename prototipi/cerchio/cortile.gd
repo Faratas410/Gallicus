@@ -1,0 +1,620 @@
+extends Node2D
+
+const Rules = preload("res://duello.gd")
+const C := Vector2(640, 369)
+const S := Vector2(1.09, 0.755)
+const INK := Color("33212a")
+const PAPER := Color("fff0cb")
+const BLUE := Color("3dd1ca")
+const RED := Color("ff754e")
+var moving := false
+var game = Rules.new()
+var clock := 0.0
+var paused := false
+var pending_push := false
+var pending_dodge := false
+var pending_crow := false
+var song_flash := 0.0
+var toss_time := 0.0
+var toss_from := Vector2.ZERO
+const GOLD := Color("ffce54")
+const VIOLET := Color("e6a4ff")
+const BET_LABELS := ["","Senza spinta!","Promessa rotta   −1","Promessa mantenuta   +1","Moneta persa   −1","Moneta restituita"]
+var particles := []
+var shake := 0.0
+var sounds := {}
+var muted := false
+var pad := false
+var font := SystemFont.new()
+var cheer_until := 0.0
+const Book = preload("res://albo.gd")
+var album_path := "user://mulino.cfg"
+var floor_art: Node2D
+
+func _ready() -> void:
+	game.book.load_from(album_path)
+	font.font_names = PackedStringArray(["Segoe UI", "Arial"])
+	font.font_weight = 800
+	floor_art = Node2D.new()
+	floor_art.z_index = -1
+	add_child(floor_art)
+	floor_art.draw.connect(_yard)
+	game.effect.connect(_effect)
+	for item in [["push",240,75,0.12,0.4],["slide",400,95,0.16,0.8],["smash",148,43,0.21,0.33],["block",370,175,0.09,0.22],["scratch",120,65,0.23,0.75],["rush",180,65,0.2,0.5],["lock",810,525,0.12,0.03],["point",540,675,0.36,0.02]]:
+		sounds[item[0]] = _tone(item[1],item[2],item[3],item[4])
+	sounds.feint = _tone(295,125,0.12,0.25)
+	sounds.cheer = _tone(290,470,0.85,0.46,true)
+	sounds.breath = _tone(130,320,0.31,0.6)
+	sounds.sing = _tone(460,740,0.49,0.025,true)
+	sounds.coin = _tone(1320,1760,0.25,0.0)
+	sounds.lost = _tone(385,78,0.34,0.06)
+
+func _tone(a: float,b: float,length: float,noise: float, crow := false) -> AudioStreamWAV:
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = 22050
+	var frames := int(length * stream.mix_rate)
+	var data := PackedByteArray()
+	data.resize(frames * 2)
+	var angle := 0.0
+	for i in frames:
+		var t := float(i) / frames
+		var hz := lerpf(a,b,t)
+		if crow:
+			hz = (460.0 if t < 0.16 else (640.0 if t < 0.34 else (510.0 if t < 0.48 else 815.0-195*t))) + sin(96*t)*18
+		angle += TAU * hz / stream.mix_rate
+		var wave := lerpf(sin(angle) + 0.23*sin(2.0*angle),randf_range(-1,1),noise)
+		if crow:
+			wave = (wave + 0.35*sin(3*angle)) * (0.25+0.75*absf(sin(t*PI*6))) if t < 0.48 else wave*1.35
+		data.encode_s16(i*2, int(11800 * wave * minf(t * 40,1.0) * (1.0-t)))
+	stream.data = data
+	return stream
+
+func _effect(kind: String, at: Vector2, direction: Vector2) -> void:
+	if kind in ["sing","smash","point"]:
+		cheer_until = clock + (1.45 if kind=="point" else 0.58)
+	if kind=="point":
+		if not muted:
+			for pitch in [0.56,0.72,0.91]:
+				_play("cheer",pitch,-14)
+	if kind == "sing":
+		song_flash = 0.48
+	if kind == "coin" and game.bet == Rules.Bet.OPEN:
+		toss_time = 0.42
+		toss_from = screen(at) - Vector2(0,66)
+	if not muted:
+		_play(kind,1,0)
+	if kind == "smash" or kind == "point":
+		shake = 0.12
+	var burst := kind in ["smash","block","point"]
+	for i in (20 if burst else 7):
+		var v := direction.rotated(randf_range(-1.6,1.6)) * randf_range(45,305)
+		particles.append([screen(at),v * (1 if burst else -0.5),randf_range(0.17,0.43),burst])
+
+func _play(kind: String, pitch: float, volume: float) -> void:
+	var sound := AudioStreamPlayer.new()
+	sound.stream = sounds[kind]
+	sound.pitch_scale = pitch
+	sound.volume_db = volume
+	add_child(sound)
+	sound.finished.connect(sound.queue_free)
+	sound.play()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and game.phase == Rules.Phase.PLAY:
+		paused = true
+		pending_dodge = false
+		pending_push = false
+		pending_crow = false
+
+func _input(e: InputEvent) -> void:
+	var key := 0
+	if e is InputEventKey and e.pressed and not e.echo:
+		key = e.keycode
+		pad = false
+	elif e is InputEventJoypadButton and e.pressed:
+		pad = true
+		key = {JOY_BUTTON_A:KEY_J, JOY_BUTTON_B:KEY_K, JOY_BUTTON_START:KEY_ESCAPE, JOY_BUTTON_Y:KEY_R, JOY_BUTTON_X:KEY_L, JOY_BUTTON_DPAD_RIGHT:KEY_2, JOY_BUTTON_DPAD_LEFT:KEY_1, JOY_BUTTON_DPAD_UP:KEY_3, JOY_BUTTON_RIGHT_SHOULDER:KEY_F, JOY_BUTTON_LEFT_SHOULDER:KEY_Q, JOY_BUTTON_DPAD_DOWN:KEY_4, JOY_BUTTON_BACK:KEY_E}.get(e.button_index,0)
+	else:
+		return
+	if key == KEY_M:
+		muted = not muted
+	if key == KEY_ESCAPE or key == KEY_P:
+		paused = not paused
+		pending_dodge = false
+		pending_push = false
+		pending_crow = false
+		return
+	if paused:
+		return
+	if game.phase==Rules.Phase.READY:
+		if key==KEY_Q:
+			game.promise = (game.promise+1)%Rules.TERMS.size()
+			return
+		if key==KEY_E and not game.practice:
+			game.book.cycle()
+			return
+	if key == KEY_F:
+		game.buy_stride()
+		return
+	if key in [KEY_R,KEY_1,KEY_2,KEY_3,KEY_4] or (game.phase == Rules.Phase.END and key in [KEY_ENTER,KEY_SPACE,KEY_J]):
+		match key:
+			KEY_1,KEY_2: game.start_day(key==KEY_2)
+			KEY_4:
+				if not game.start_port(): return
+			KEY_3: game.start_day(true,Rules.Rival.MORO)
+			KEY_R:
+				if game.phase==Rules.Phase.END: game.next_match()
+				else: game.restart()
+			_: game.next_match()
+		floor_art.queue_redraw()
+		cheer_until = 0
+		particles.clear()
+		shake = 0
+		song_flash = 0
+		toss_time = 0
+		pending_dodge = false
+		pending_push = false
+		pending_crow = false
+		return
+	if key == KEY_L:
+		pending_crow = true
+	if key in [KEY_J,KEY_SPACE]:
+		pending_push = true
+	if key in [KEY_K,KEY_SHIFT]:
+		pending_dodge = true
+
+func held(a: int,b: int) -> int:
+	return int(Input.is_key_pressed(a) or Input.is_key_pressed(b))
+
+func _physics_process(dt: float) -> void:
+	if paused:
+		return
+	clock += dt
+	var dir := Vector2(held(KEY_D,KEY_RIGHT)-held(KEY_A,KEY_LEFT),held(KEY_S,KEY_DOWN)-held(KEY_W,KEY_UP))
+	if not Input.get_connected_joypads().is_empty():
+		var id := Input.get_connected_joypads()[0]
+		var stick := Vector2(Input.get_joy_axis(id,JOY_AXIS_LEFT_X),Input.get_joy_axis(id,JOY_AXIS_LEFT_Y))
+		if stick.length() > 0.23:
+			dir = stick
+			pad = true
+	moving = not dir.is_zero_approx()
+	song_flash = maxf(0.0,song_flash-dt)
+	toss_time = maxf(0.0,toss_time-dt)
+	game.step(dt,dir,pending_push,pending_dodge,pending_crow)
+	pending_push = false
+	pending_dodge = false
+	pending_crow = false
+	shake = maxf(0,shake-dt)
+	for p in particles:
+		p[0] += p[1]*dt
+		p[1].y += 330*dt
+		p[2] -= dt
+	while not particles.is_empty() and particles[0][2] <= 0:
+		particles.pop_front()
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+func screen(p: Vector2) -> Vector2:
+	return C + p*S
+
+func _yard() -> void:
+	var d := floor_art
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 923
+	d.draw_rect(Rect2(-4,-4,1288,728),Color("205064") if game.harbor else Color("b26b43"))
+	if game.harbor:
+		for i in 145:
+			var p := Vector2(rng.randf_range(0,1280),rng.randf_range(56,655))
+			d.draw_line(p,p+Vector2(24,0),Color("8fded5",0.34),2)
+		for j in 17:
+			var y := 62+j*36
+			var w := sqrt(maxf(0,1-pow((y+18-369)/323.0,2)))*493
+			d.draw_rect(Rect2(640-w,y,w*2,36),Color("995538"))
+			d.draw_rect(Rect2(640-w,y,w*2,34),Color("deaa70") if j%2 else Color("e7b679"))
+			for x in [645-w,635+w]:
+				d.draw_circle(Vector2(x,y+17),4,INK)
+	# Polvere, solchi e linea di gesso sul piano inclinato.
+	d.draw_set_transform(C,0,S)
+	for i in range(3 if game.harbor else 12):
+		d.draw_circle(Vector2.ZERO,540-i*19,Color("f7c36d",0.082))
+	for i in 1800:
+		var p := Vector2(rng.randf_range(-600,600),rng.randf_range(-450,450))
+		d.draw_line(p,p+Vector2(rng.randf_range(1,11),-1), Color("854426",0.14) if i%2 else Color("ffffba",0.18),rng.randf_range(1,3))
+	for i in 46:
+		var r := rng.randf_range(120,352)
+		var a := rng.randf_range(0,TAU)
+		d.draw_arc(Vector2.ZERO,r,a,a+rng.randf_range(0.08,0.58),30,Color("995432",0.16),2,true)
+	d.draw_circle(Vector2.ZERO,Rules.RADIUS,Color("edac56",0.3))
+	d.draw_circle(Vector2.ZERO,Rules.RADIUS,Color("fff1cb"),false,7,true)
+	d.draw_circle(Vector2.ZERO,Rules.RADIUS+9,Color("fff1cb",0.52),false,2,true)
+	for i in 750:
+		d.draw_circle(Vector2.RIGHT.rotated(rng.randf_range(0,TAU))*rng.randf_range(355,378),rng.randf_range(0.4,2.1),Color("fff8df",0.44))
+	d.draw_circle(Vector2.ZERO,68,Color("ffedc2",0.38),false,4,true)
+	for side in [-1,1]:
+		d.draw_line(Vector2(side*130,-48),Vector2(side*130,48),Color("fff1cb",0.58),5)
+	d.draw_set_transform(Vector2.ZERO)
+	# Staccionata, bandierine e balle di fieno fuori dal campo.
+	for side in [-1,1]:
+		d.draw_set_transform(Vector2(640+side*640,0),0,Vector2(-side,1))
+		for y in range(0,720,47):
+			var x := 68.0+pow((y-345.0)/52.0,2)*3
+			d.draw_rect(Rect2(0,y,x+28,49),Color("542f2a",0.34))
+			d.draw_rect(Rect2(0,y,x,46),Color("583126"))
+			d.draw_rect(Rect2(0,y+3,x-5,36),Color("975033") if y%2 else Color("88422c"))
+			d.draw_line(Vector2(0,y+6),Vector2(x-8,y+6),Color("c87b45"),4)
+			d.draw_circle(Vector2(x-16,y+18),4,INK)
+		for y in [160,540]:
+			var x := 105 if y==160 else 88
+			d.draw_rect(Rect2(x-42,y-23,100,70),Color("693920",0.38))
+			d.draw_rect(Rect2(x-48,y-37,94,69),Color("ac5922"))
+			d.draw_rect(Rect2(x-48,y-37,94,53),Color("efae39"))
+			for j in 35:
+				var p := Vector2(x+rng.randf_range(-48,37),y+rng.randf_range(-35,14))
+				d.draw_line(p,p+Vector2(12,-2),Color("ffda66"),2)
+			for offset in [-26,23]:
+				d.draw_rect(Rect2(x+offset,y-37,6,69),Color("904221"))
+		if game.harbor:
+			for y in [162,565]:
+				var ring := Vector2(253,y)
+				d.draw_circle(ring,30,INK,false,17,true)
+				d.draw_circle(ring,30,PAPER,false,13,true)
+				for k in 4:
+					d.draw_arc(ring,30,k*PI/2,k*PI/2+0.58,12,RED,13,true)
+		for i in 8:
+			var p := Vector2(i*51,54+28*sin(i*0.49))
+			var q := Vector2((i+1)*51,54+28*sin((i+1)*0.49))
+			d.draw_line(p,q,INK,3)
+			d.draw_colored_polygon(PackedVector2Array([p,q,(p+q)*0.5+Vector2(2,34)]),[Color("bf4735"),PAPER,Color("157777")][i%3])
+	d.draw_set_transform(Vector2.ZERO)
+
+func oval(p: Vector2, radius: Vector2, color: Color, tilt := 0.0, border := 0.0) -> void:
+	var pts := PackedVector2Array()
+	for i in 24:
+		pts.append(p+(Vector2.RIGHT.rotated(TAU*i/24)*radius).rotated(tilt))
+	draw_colored_polygon(pts,color)
+	if border > 0:
+		pts.append(pts[0])
+		draw_polyline(pts,INK,border,true)
+
+func text_at(s: String, x: float,y: float,px: int, color: Color=PAPER) -> void:
+	draw_string(font,Vector2(x-500,y),s,HORIZONTAL_ALIGNMENT_CENTER,1000,px,color)
+
+func bird(me: bool) -> void:
+	var pos: Vector2 = screen(game.player if me else game.rival)
+	var dir: Vector2 = game.facing if me else game.aim
+	var side := 1.0 if dir.x >= 0 else -1.0
+	var tint := BLUE if me else RED
+	var white := Color("fff1c8") if me else Color("be4932")
+	var dark := Color("126364") if me else Color("56263a")
+	var scale_b := 0.87 if me else 1.06
+	var nimble: bool = not me and game.cincia
+	var singing: bool = me and (game.move==Rules.Move.CROW or song_flash > 0.28)
+	var boss: bool = not me and game.champion
+	if me and game.book.style:
+		tint = [BLUE,Color("98f587"),Color("ff993d"),Color("ea94df")][game.book.style]
+	if not me and game.stage==Rules.Rival.RANDA:
+		white = Color("dae7df")
+		dark = Color("27516c")
+		tint = Color("f05332")
+	if boss:
+		scale_b = 1.12
+		tint = GOLD
+		white = Color("29374e")
+		dark = Color("172237")
+	if boss and game.harbor:
+		white = Color("0d535a")
+		dark = Color("be5728")
+	if nimble:
+		scale_b = 0.82
+		tint = VIOLET
+		white = Color("695091")
+		dark = Color("44345f")
+	var opening: bool = not me and game.exposed and game.phase==Rules.Phase.PLAY
+	var ready: bool = game.phase==Rules.Phase.READY
+	var winding: bool = not me and game.ai in [Rules.Ai.AIM,Rules.Ai.FEINT,Rules.Ai.REAIM,Rules.Ai.LOCK]
+	var attacking: bool = (me and game.move==Rules.Move.PUSH) or (not me and game.ai==Rules.Ai.CHARGE)
+	var hurt: bool = (me and game.move==Rules.Move.STUN) or (not me and game.ai==Rules.Ai.HIT)
+	var bob := sin(clock*4.5 + (0 if me else 1.6))*2.0
+	var stride := 0.0
+	if game.phase==Rules.Phase.PLAY and ((me and moving and not singing) or (not me and game.ai in [Rules.Ai.SEEK,Rules.Ai.RETREAT]) or attacking):
+		stride = sin(clock*26)*8.0
+		bob -= absf(stride)*0.5
+	oval(pos+Vector2(5,2),Vector2(42,14),Color("51292b",0.32))
+	draw_line(pos+Vector2(-21,6),pos+Vector2(21,6),tint,5)
+	draw_circle(pos,4,INK)
+	draw_circle(pos,2,PAPER)
+	draw_set_transform(pos,0,Vector2(side*scale_b,scale_b))
+	for i in [-1,1]:
+		var foot := Vector2(i*(12+stride),-2-absf(maxf(0,i*stride)))
+		draw_line(Vector2(i*10,-27),foot,INK,7)
+		draw_line(foot-Vector2(5,0),foot+Vector2(10,0),INK,7)
+		draw_line(Vector2(i*10,-27),foot,Color("ffad30"),4)
+		draw_line(foot-Vector2(5,0),foot+Vector2(10,0),Color("ffad30"),4)
+	var lean := 0.24 if attacking else (-0.20 if hurt else 0.0)
+	if opening:
+		lean = -0.22
+		draw_set_transform(Vector2.ZERO)
+		oval(pos,Vector2(45,16),Color(BLUE,0.5))
+		draw_arc(pos,37,-PI/2,-PI/2+TAU*minf(1,game.ai_time/0.52),36,PAPER,4,true)
+	if boss and game.ai==Rules.Ai.FEINT:
+		lean = 0.33
+	if singing:
+		lean = -0.32
+	var crouch := 15.0 if winding or attacking else 0.0
+	draw_set_transform(pos+Vector2(0,(-42+bob+crouch)*scale_b),lean*side,Vector2(side*scale_b,scale_b))
+	for i in 3:
+		var a := -0.6+i*0.54+sin(clock*6+i)*0.08
+		oval(Vector2(-34,-6)+Vector2(0,-17).rotated(a-0.65),Vector2(10,30),dark if i!=1 else Color("24414c"),a-0.65,3)
+	oval(Vector2.ZERO,Vector2(37,30),white,-0.2,4)
+	var wing := Color("baa1de") if nimble else (Color("dfaf74") if me else Color("8c2f30"))
+	if not me and game.stage==Rules.Rival.RANDA: wing = Color("6693a3")
+	if boss: wing = Color("49617a")
+	oval(Vector2(-8,4),Vector2(27,16),wing,0.65 if singing else -0.26,3)
+	for i in 3:
+		draw_line(Vector2(-29+i*7,10),Vector2(-21+i*7,5),INK,2)
+	var h := Vector2(24,-29+dir.y*7)
+	oval(h+Vector2(9,17),Vector2(9,14),Color("dd3531"),-0.3,3)
+	for i in 3:
+		oval(h+Vector2(-15+i*11,-20),Vector2(7,11+(i%2)*5),Color("ffa629") if nimble else Color("f64835"),-0.85 if nimble else -0.25,2.4)
+	if boss:
+		oval(h+Vector2(-13,-22),Vector2(22,5),GOLD,0.27,2)
+		draw_circle(h+Vector2(5,-18),6,GOLD)
+	if game.harbor and not me:
+		oval(h+Vector2(-3,-23),Vector2(25,10),PAPER if not nimble else VIOLET,0,3)
+		oval(h+Vector2(6,-17),Vector2(26,5),Color("233752"),0,2)
+		draw_circle(h+Vector2(5,-23),5,GOLD)
+	oval(h,Vector2(23,22),white,0,3.8)
+	var beak := PackedVector2Array([h+Vector2(18,0),h+Vector2(39,7),h+Vector2(17,12),h+Vector2(18,0)])
+	draw_colored_polygon(beak,Color("ffb329"))
+	draw_polyline(beak,INK,3,true)
+	if singing:
+		draw_line(h+Vector2(19,13),h+Vector2(33,19),INK,6)
+		draw_line(h+Vector2(19,13),h+Vector2(33,19),GOLD,3)
+	oval(h+Vector2(6,-1),Vector2(9,9),Color.WHITE,0,2.5)
+	draw_circle(h+Vector2(10,0),4,INK)
+	draw_line(h+Vector2(-5,-13),h+Vector2(16,-6),INK,5,true)
+	draw_line(Vector2(4,-12),Vector2(35,-7),INK,11)
+	draw_line(Vector2(4,-12),Vector2(35,-7),tint,7)
+	draw_set_transform(Vector2.ZERO)
+	if ready and (me or game.practice or game.book.level()==0):
+		text_at("TU" if me else game.name_of_rival(),pos.x,pos.y-112*scale_b,20,INK)
+	if winding:
+		if game.ai==Rules.Ai.LOCK:
+			var alert := Vector2(pos.x,maxf(78,pos.y-112))
+			draw_circle(alert,20,INK)
+			text_at("!!" if boss and game.follow_up else "!",alert.x,alert.y+11,29,GOLD)
+		else:
+			if boss and game.follow_up:
+				text_at("ANCORA",pos.x,maxf(84,pos.y-104),18,INK)
+			else:
+				text_at("•••",pos.x,maxf(88,pos.y-105),32,INK)
+	if opening and game.cincia:
+		var hint := "SPINGI" if game.bet!=Rules.Bet.OPEN or game.promise!=Rules.Promise.NO_PUSH else "RITIRATA"
+		var label := Vector2(pos.x,maxf(78,pos.y-102))
+		draw_rect(Rect2(label-Vector2(54,16),Vector2(108,30)),INK)
+		text_at(hint,label.x,label.y+5,16,BLUE)
+	if me and game.move==Rules.Move.CROW:
+		draw_arc(pos,44,-PI/2,-PI/2+TAU*(1.0-game.move_time/game.song_duration),48,PAPER,5,true)
+	if me and song_flash>0:
+		for i in 2:
+			draw_arc(pos+Vector2(15*side,-66),35+(0.48-song_flash)*166+i*16,0,TAU,50,Color(PAPER,song_flash*2),4,true)
+
+func _badge(p: Vector2, size: float, rank: int) -> void:
+	draw_set_transform(p,0,Vector2.ONE*size)
+	for side in [-1,1]:
+		var base := Vector2(side*13,27)
+		var tail := Vector2(side*25,66)
+		draw_line(base,tail,INK,25)
+		draw_line(base,tail,RED,19)
+		draw_line(base,tail,GOLD,4)
+	for i in 12:
+		var pos := Vector2.RIGHT.rotated(i*TAU/12)*32
+		draw_circle(pos,13,INK)
+		draw_circle(pos,11,GOLD if rank==2 else RED)
+	draw_circle(Vector2.ZERO,31,INK)
+	draw_circle(Vector2.ZERO,27,Color("176666"))
+	if rank==2:
+		for i in 20:
+			draw_circle(Vector2.RIGHT.rotated(i*TAU/20)*23,1.6,GOLD)
+	for i in 4:
+		var v := Vector2.RIGHT.rotated(i*PI/2+0.65)
+		draw_line(v*5,v*17,PAPER,7)
+	draw_circle(Vector2.ZERO,5,GOLD)
+	draw_set_transform(Vector2.ZERO)
+
+func _crowd() -> void:
+	var volume := clampf((cheer_until-clock)*2,0,1)
+	var palette := [Color("f7d598"),Color("c8764c"),Color("a8a6a2"),Color("e5a749"),Color("ffebc1")]
+	for side in [-1,1]:
+		for i in 15:
+			var y := 126.0 + i*37
+			var x := 38.0 + i%2*68 + pow((y-360)/233,2)*76
+			var beat: float = clock*3.5+i*2.7+side
+			var hop := sin(beat)*2 - absf(sin(clock*12+i*0.52))*volume*21
+			var body: Color = palette[(i*3+side+1)%5]
+			var scarf := Color("218989") if side<0 else Color("ad3e33")
+			var look := clampf((screen(game.player).y-y)*0.03,-5,5)
+			draw_set_transform(Vector2(640+side*(640-x),y),0,Vector2(-side,1))
+			oval(Vector2(0,20),Vector2(34,12),Color("45232a",0.48))
+			draw_set_transform(Vector2(640+side*(640-x),y+hop),side*0.08*sin(beat),Vector2(-side,1))
+			oval(Vector2(0,1),Vector2(28,27),body,0,3)
+			oval(Vector2(-19,3-volume*14),Vector2(18,10),body,0.38+volume*0.5,3)
+			draw_line(Vector2(-14,-10),Vector2(22,-6),INK,12)
+			draw_line(Vector2(-14,-10),Vector2(22,-6),scarf,8)
+			var head := Vector2(7,-26+look)
+			for j in 2:
+				oval(head+Vector2(-10+10*j,-19),Vector2(6,9),Color("c8452a"),-0.44,2)
+			oval(head,Vector2(20,19),body,0,3)
+			draw_circle(head+Vector2(7,-2),7,INK)
+			draw_circle(head+Vector2(7,-2),5,PAPER)
+			draw_circle(head+Vector2(9,-2+look*0.45),3,INK)
+			oval(head+Vector2(20,5),Vector2(11,4+volume*4),Color("f6ae33"),0.12,2)
+			if volume>0:
+				draw_line(head+Vector2(16,5),head+Vector2(29,6),INK,2+volume*2)
+			if i%4==1:
+				oval(head+Vector2(-4,-17),Vector2(26,5),Color("edb45b"),0.14,2)
+				oval(head+Vector2(-5,-23),Vector2(14,8),Color("edb45b"),0.14,2)
+	draw_set_transform(Vector2.ZERO)
+
+func _bet_text() -> String:
+	if game.bet==Rules.Bet.OPEN:
+		if game.promise==Rules.Promise.ONE_DODGE: return "Scarti rimasti   %d" % (1-game.dodges)
+		if game.promise==Rules.Promise.STRIKE and game.struck: return "Colpito! Ora vinci"
+		return Rules.TERMS[game.promise]
+	if game.bet==Rules.Bet.WON: return "Promessa mantenuta   +%d" % (game.reward-1)
+	return BET_LABELS[game.bet]
+
+func _purse() -> void:
+	var stake: bool = game.bet==Rules.Bet.OPEN
+	var coin := Vector2(42,27)
+	draw_circle(coin,16,Color("be711d"))
+	draw_circle(coin-Vector2(0,2),14,GOLD)
+	draw_circle(coin-Vector2(0,2),10,Color("c57721"),false,2,true)
+	text_at(str(game.coins),79,35,23,GOLD)
+	var status := _bet_text()
+	var hue := GOLD if stake or game.bet==Rules.Bet.WON else RED
+	if game.bet==Rules.Bet.NONE:
+		status = "Canto libero" if game.coins==0 else Rules.TERMS[game.promise]+" • 1"
+		hue = PAPER
+	if game.move==Rules.Move.CROW and game.phase==Rules.Phase.PLAY:
+		status = "Canto in corso…"
+	text_at(status,224,33,16,hue)
+	if stake:
+		draw_circle(Vector2(342,27),16,GOLD)
+		draw_line(Vector2(334,20),Vector2(350,34),INK,4)
+		draw_line(Vector2(334,34),Vector2(350,20),INK,4)
+		if toss_time>0.0:
+			var t := 1.0 - toss_time/0.42
+			var pos := toss_from.lerp(Vector2(342,27),t)
+			pos.y -= minf(105.0,toss_from.y*0.34)*sin(PI*t)
+			oval(pos,Vector2(3+10*absf(cos(t*4*PI)),14),GOLD,0.2,2.0)
+	if game.practice:
+		text_at("ALLENAMENTO",1120,34,17,VIOLET)
+	else:
+		text_at(("PORTO" if game.harbor else "MULINO")+"   %d / 3" % (game.stage%3+1),1090,34,17,PAPER)
+		if game.book.mill: _badge(Vector2(1200,24),0.33,game.book.mill)
+		if game.book.port: _badge(Vector2(1241,24),0.33,game.book.port)
+
+func _ready_hints() -> void:
+	var rival: String = game.name_of_rival()
+	var title := "PIAZZA DEL PORTO" if game.harbor else "PIAZZA DEL MULINO"
+	if game.champion: title = rival+"   •   CAMPIONE"
+	elif game.book.level() and not game.practice: title += "   •   "+rival
+	var note := "Vinci l’ultimo punto con una promessa per il ricamo" if game.champion else "Batti tre rivali per la coccarda"
+	if not game.practice and game.book.last(rival)>=0:
+		var taunts := ["«Stavolta freno!»", "«Mi hai presa per un soffio.»", "«Prova a schivarmi ancora.»", "«Ti chiudo la strada.»", "«Qui ti prendo di lato!»", "«Il Porto resta mio.»"]
+		var history: String = taunts[game.stage] if game.book.last(rival)==0 else "Prenditi la rivincita • +2"
+		note = "%s     Tu %d – %d %s" % [history,game.book.wins(rival),game.book.losses(rival),rival]
+	text_at(title,640,161,23,INK)
+	text_at(note,640,187,17,INK)
+	if game.book.level()>0 and not game.practice:
+		var style: int = game.book.style
+		var change := "BACK" if pad else "E"
+		draw_rect(Rect2(375,63,530,34),INK)
+		text_at(change+"   Stile "+Book.STYLES[style]+"    •    "+Book.TRAITS[style],640,86,16,BLUE)
+	text_at("Buttala fuori!" if game.cincia else "Buttalo fuori!",640,431,33,INK)
+	var tips := ["Attiralo al bordo e scarta al segnale !", "Scarta di lato e spingi quando frena", "Dopo la finta attacca due volte. Cambia direzione!", "Carica a uncino. Evita la curva dorata", "Ora si sposta di lato. Aspetta il segnale !", "Due attacchi. Il secondo curva!"]
+	text_at("Due punti   •   "+tips[game.stage],640,460,18,INK)
+	var key := "X" if pad else "L"
+	if game.coins>0:
+		var change := "LB" if pad else "Q"
+		text_at(change+"   Cambia promessa     •     "+Rules.TERMS[game.promise],640,501,20,INK)
+		text_at(key+"   Canta e punta 1   •   Vinci il punto per incassare %d" % game.reward,640,528,17,INK)
+	else:
+		text_at(key+"   Canta per provocare l’attacco",640,501,20,INK)
+		text_at("Canto libero" if game.practice else "Batti il rivale per guadagnare monete",640,528,17,INK)
+	if game.coins>0 or game.long_push:
+		var offer := "Rincorsa lunga attiva" if game.long_push else ("RB" if pad else "F")+"   Rincorsa lunga • 1 moneta"
+		text_at(offer,640,568,19,INK)
+		text_at("Più spinta, recupero più lento",640,590,16,INK)
+	var keys := "←   Mulino       Allenamento    →   Cincia    ↑   Il Moro" if pad else "1   Mulino       Allenamento    2   Cincia    3   Il Moro"
+	if game.book.mill: keys += "         ↓   Porto" if pad else "         4   Porto"
+	draw_rect(Rect2(330,612,620,34),INK)
+	text_at(keys,640,635,16)
+
+func _draw() -> void:
+	position = Vector2(sin(clock*117),cos(clock*137))*shake*31
+	_crowd()
+	if game.ai in [Rules.Ai.AIM, Rules.Ai.FEINT, Rules.Ai.REAIM, Rules.Ai.LOCK] and game.phase == Rules.Phase.PLAY:
+		var locked: bool = game.ai == Rules.Ai.LOCK
+		var start := screen(game.rival)
+		var length: float = game.travel if locked else game.player.distance_to(game.rival)
+		var finish: Vector2 = start+game.aim*S*length
+		if locked and game.tail>0:
+			var end: Vector2 = finish+game.aim.rotated(game.bend)*S*game.tail
+			draw_line(finish,end,Color("c03123",0.38),36)
+			draw_dashed_line(finish,end,GOLD,6,12)
+			draw_circle(end,8,GOLD)
+		draw_line(start,finish,Color("c03123",0.30),36)
+		draw_dashed_line(start,finish,Color("fff0bc") if locked else Color("ad3e29"),5,14)
+	if game.player.y < game.rival.y:
+		bird(true)
+		bird(false)
+	else:
+		bird(false)
+		bird(true)
+	if game.phase in [Rules.Phase.POINT, Rules.Phase.END]:
+		for pos: Vector2 in [game.player,game.rival]:
+			if pos.length() > Rules.RADIUS:
+				draw_arc(screen(pos),22+sin(clock*10)*5,0,TAU,32,PAPER,4,true)
+	for p in particles:
+		if p[2] > 0.0:
+			draw_circle(p[0],p[2]*16,Color("fff0b0",minf(p[2]*4,1)))
+	draw_rect(Rect2(-8,-8,1296,62),INK)
+	text_at("TU",425,36,23,BLUE)
+	var rival_color := GOLD if game.champion else (VIOLET if game.cincia else RED)
+	text_at(game.name_of_rival(),890,36,23,rival_color)
+	_purse()
+	for i in 2:
+		for j in 2:
+			var center := Vector2(640+(1 if i else -1)*(118+39*j),27)
+			draw_circle(center,12,(BLUE if i==0 else rival_color) if game.scores[i]>j else Color("64464a"))
+			draw_circle(center,12,PAPER,false,2,true)
+	text_at("GALLICUS",640,36,24)
+	draw_rect(Rect2(-8,662,1296,68),INK)
+	if pad:
+		text_at("LEVETTA   Muovi        A   Spingi        B   Scarta        X   Canta        Y   Ricomincia        START   Pausa",640,698,19)
+	else:
+		text_at("WASD / Frecce   Muovi       J   Spingi       K   Scarta       L   Canta       R   Ricomincia       Esc   Pausa       M   Audio "+("off" if muted else "on"),640,698,18)
+	if game.phase==Rules.Phase.READY:
+		_ready_hints()
+	elif game.phase==Rules.Phase.POINT:
+		draw_rect(Rect2(415,314,450,110),INK)
+		text_at(["PUNTO TUO!","PUNTO A "+game.name_of_rival(),"PARI • SI RIPETE"][game.winner],640,365,31)
+		text_at(_bet_text(),640,399,19,GOLD)
+	if game.phase==Rules.Phase.END or paused:
+		draw_rect(Rect2(-8,-8,1296,736),Color("261c29",0.56))
+		draw_rect(Rect2(350,218,580,288),INK)
+		draw_rect(Rect2(360,228,560,268),Color("eda742"),false,2)
+		var headline := "HAI VINTO!" if game.winner==0 else "VINCE "+game.name_of_rival()
+		text_at("%d   –   %d" % game.scores,640,335,36,BLUE)
+		var hint := "A   Rivincita" if pad else "INVIO   Rivincita"
+		var info := _bet_text()
+		if game.winner==0 and not game.practice:
+			info += ("   •   " if info!="" else "")+("Riscatto +2" if game.last_prize==2 else "Vittoria +1")
+			hint = ("A" if pad else "INVIO")+"   Sfida "+Rules.NAMES[(game.stage+1)%6]
+		if game.medal and not paused:
+			_badge(Vector2(640,152),1.12,game.medal)
+			for i in 76:
+				var p := Vector2(30+i*97%1220,55+fmod(i*149+clock*(82+i%7*17),600))
+				if absf(p.x-640)>300:
+					draw_line(p,p+Vector2(5,9).rotated(clock*3+i),[GOLD,BLUE,RED,PAPER][i%4],5)
+			headline = "PIAZZA CONQUISTATA!"
+			info = ("Coccarda ricamata" if game.medal==2 else ("Coccarda del Porto" if game.harbor else "Coccarda del Mulino"))+"   •   %d monete" % game.coins
+			hint = ("A" if pad else "INVIO")+("   Nuova giornata" if game.harbor else "   Vai al Porto")
+		if paused:
+			hint = "START   Riprendi" if pad else "ESC   Riprendi"
+			info = "Dopo il canto • "+Rules.TERMS[game.promise] if game.coins>0 or game.bet!=Rules.Bet.NONE else "Canto libero"
+		text_at("PAUSA" if paused else headline,640,286,38)
+		text_at(info,640,377,20,GOLD)
+		text_at(hint,640,431,23)
+		if paused:
+			text_at("Punti 1 moneta per incassarne %d se vinci." % game.reward if game.coins>0 or game.bet!=Rules.Bet.NONE else "Canta per provocare un attacco.",640,465,16)
+		elif game.unlocked:
+			text_at("Nuovo stile   •   "+Book.STYLES[game.unlocked],640,465,18,BLUE)
+		elif game.medal==1:
+			text_at("Per il ricamo, vinci l’ultimo punto con una scommessa.",640,465,16)
+		elif game.practice:
+			text_at("Allenamento • Nessun premio",640,465,16)

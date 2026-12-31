@@ -20,6 +20,8 @@ var toss_from := Vector2.ZERO
 const GOLD := Color("ffce54")
 const VIOLET := Color("e6a4ff")
 const BET_LABELS := ["","Senza spinta!","Promessa rotta   −1","Promessa mantenuta   +1","Moneta persa   −1","Moneta restituita"]
+const MUTED := Color("b89f96")
+const TIPS := ["Attiralo al bordo, scarta al segnale!", "Scarta di lato, spingi quando frena!", "Finta, poi due attacchi: cambia direzione!", "Carica a uncino: evita la curva dorata!", "Si sposta di lato: aspetta il segnale!", "Due attacchi: il secondo curva!"]
 var particles := []
 var shake := 0.0
 var sounds := {}
@@ -476,7 +478,7 @@ func _purse() -> void:
 	var status := _bet_text()
 	var hue := GOLD if stake or game.bet==Rules.Bet.WON else RED
 	if game.bet==Rules.Bet.NONE:
-		status = "Canto libero" if game.coins==0 else Rules.TERMS[game.promise]+" • 1"
+		status = "" if game.coins==0 else Rules.TERMS[game.promise]+" • 1"
 		hue = PAPER
 	if game.move==Rules.Move.CROW and game.phase==Rules.Phase.PLAY:
 		status = "Canto in corso…"
@@ -497,42 +499,90 @@ func _purse() -> void:
 		if game.book.mill: _badge(Vector2(1200,24),0.33,game.book.mill)
 		if game.book.port: _badge(Vector2(1241,24),0.33,game.book.port)
 
+func _key_chip(at: Vector2, key: String, width: float, label: String, hue: Color, px: int=18) -> void:
+	draw_rect(Rect2(at.x,at.y-19,width,26),hue)
+	draw_string(font,at,key,HORIZONTAL_ALIGNMENT_CENTER,width,16,INK)
+	draw_string(font,Vector2(at.x+width+8,at.y),label,HORIZONTAL_ALIGNMENT_LEFT,-1,px,hue)
+
+
+func _footer() -> void:
+	var items: Array = []
+	if pad:
+		items = [["LEVETTA",24,100,"Muovi"],["A",262,30,"Spingi"],["B",392,30,"Scarta"],["X",522,30,"Canta"],["Y",800,30,"Ricomincia"],["START",965,66,"Pausa"]]
+	else:
+		items = [["WASD / Frecce",24,140,"Muovi"],["J",262,30,"Spingi"],["K",392,30,"Scarta"],["L",522,30,"Canta"],["R",800,30,"Ricomincia"],["Esc",965,44,"Pausa"],["M",1105,30,"Audio "+("off" if muted else "on")]]
+	for i in items.size():
+		var item: Array = items[i]
+		_key_chip(Vector2(item[1],696),item[0],item[2],item[3],PAPER if i<4 else MUTED)
+
+
+func _cue() -> void:
+	if game.phase!=Rules.Phase.PLAY or game.stage!=0 or game.practice:
+		return
+	if game.book.last(game.name_of_rival())>=0:
+		return
+	var push: bool = game.exposed
+	if not push and game.ai!=Rules.Ai.LOCK:
+		return
+	var at: Vector2 = screen(game.rival)
+	# Lato opposto alla mira, per non coprire il giocatore.
+	at.y += -118.0 if game.aim.y>=0.0 else 56.0
+	at.x = minf(maxf(at.x,96.0),1184.0)
+	at.y = minf(maxf(at.y,96.0),640.0)
+	var key := ("A" if pad else "J") if push else ("B" if pad else "K")
+	draw_rect(Rect2(at.x-84,at.y-26,168,36),INK)
+	text_at(key+"   "+("SPINGI!" if push else "SCARTA!"),at.x,at.y,20,BLUE if push else GOLD)
+
+
 func _ready_hints() -> void:
 	var rival: String = game.name_of_rival()
-	var title := "PIAZZA DEL PORTO" if game.harbor else "PIAZZA DEL MULINO"
-	if game.champion: title = rival+"   •   CAMPIONE"
-	elif game.book.level() and not game.practice: title += "   •   "+rival
-	var note := "Vinci l’ultimo punto con una promessa per il ricamo" if game.champion else "Batti tre rivali per la coccarda"
-	if not game.practice and game.book.last(rival)>=0:
-		var taunts := ["«Stavolta freno!»", "«Mi hai presa per un soffio.»", "«Prova a schivarmi ancora.»", "«Ti chiudo la strada.»", "«Qui ti prendo di lato!»", "«Il Porto resta mio.»"]
-		var history: String = taunts[game.stage] if game.book.last(rival)==0 else "Prenditi la rivincita • +2"
-		note = "%s     Tu %d – %d %s" % [history,game.book.wins(rival),game.book.losses(rival),rival]
-	text_at(title,640,161,23,INK)
-	text_at(note,640,187,17,INK)
+	# 1. Avversario; storia solo se esiste.
+	var title: String = rival+("   •   CAMPIONE" if game.champion else "   •   TI SFIDA")
+	var note := ""
+	if not game.practice:
+		if game.book.last(rival)>=0:
+			var taunts := ["«Stavolta freno!»", "«Mi hai presa per un soffio.»", "«Prova a schivarmi ancora.»", "«Ti chiudo la strada.»", "«Qui ti prendo di lato!»", "«Il Porto resta mio.»"]
+			var history: String = taunts[game.stage] if game.book.last(rival)==0 else "Prenditi la rivincita • +2"
+			note = "%s     Tu %d – %d %s" % [history,game.book.wins(rival),game.book.losses(rival),rival]
+		elif game.champion:
+			note = "Vinci l’ultimo punto con una promessa per il ricamo"
+	draw_rect(Rect2(350,134,580,36 if note=="" else 64),INK)
+	text_at(title,640,160,22,PAPER)
+	text_at(note,640,187,17,GOLD)
 	if game.book.level()>0 and not game.practice:
 		var style: int = game.book.style
 		var change := "BACK" if pad else "E"
 		draw_rect(Rect2(375,63,530,34),INK)
 		text_at(change+"   Stile "+Book.STYLES[style]+"    •    "+Book.TRAITS[style],640,86,16,BLUE)
-	text_at("Buttala fuori!" if game.cincia else "Buttalo fuori!",640,431,33,INK)
-	var tips := ["Attiralo al bordo e scarta al segnale !", "Scarta di lato e spingi quando frena", "Dopo la finta attacca due volte. Cambia direzione!", "Carica a uncino. Evita la curva dorata", "Ora si sposta di lato. Aspetta il segnale !", "Due attacchi. Il secondo curva!"]
-	text_at("Due punti   •   "+tips[game.stage],640,460,18,INK)
-	var key := "X" if pad else "L"
+	# 2. Obiettivo e una sola tattica.
+	var goal := "Buttala fuori" if game.cincia else "Buttalo fuori"
+	goal += "!" if game.scores[0]>0 else " due volte!"
+	draw_rect(Rect2(350,400,580,72),INK)
+	text_at(goal,640,434,34,PAPER)
+	text_at(TIPS[game.stage],640,461,18,GOLD)
+	# 3. Solo le scelte disponibili ora.
+	var rows: Array = []
+	var crow := "X" if pad else "L"
 	if game.coins>0:
-		var change := "LB" if pad else "Q"
-		text_at(change+"   Cambia promessa     •     "+Rules.TERMS[game.promise],640,501,20,INK)
-		text_at(key+"   Canta e punta 1   •   Vinci il punto per incassare %d" % game.reward,640,528,17,INK)
+		rows.append(["LB" if pad else "Q","Cambia promessa   •   "+Rules.TERMS[game.promise],PAPER])
+		rows.append([crow,"Canta e punta 1   •   vinci il punto e incassi %d" % game.reward,GOLD])
 	else:
-		text_at(key+"   Canta per provocare l’attacco",640,501,20,INK)
-		text_at("Canto libero" if game.practice else "Batti il rivale per guadagnare monete",640,528,17,INK)
-	if game.coins>0 or game.long_push:
-		var offer := "Rincorsa lunga attiva" if game.long_push else ("RB" if pad else "F")+"   Rincorsa lunga • 1 moneta"
-		text_at(offer,640,568,19,INK)
-		text_at("Più spinta, recupero più lento",640,590,16,INK)
-	var keys := "←   Mulino       Allenamento    →   Cincia    ↑   Il Moro" if pad else "1   Mulino       Allenamento    2   Cincia    3   Il Moro"
-	if game.book.mill: keys += "         ↓   Porto" if pad else "         4   Porto"
+		rows.append([crow,"Canta per provocare l’attacco",PAPER])
+	if game.long_push:
+		rows.append(["ON","Rincorsa lunga attiva • più spinta, recupero più lento",BLUE])
+	elif game.coins>0:
+		rows.append(["RB" if pad else "F","Rincorsa lunga • 1 moneta • più spinta, recupero più lento",PAPER])
+	var left := 320.0 if rows.size()>1 else 468.0
+	draw_rect(Rect2(left-20,480,1320-left*2,12+32*rows.size()),INK)
+	for i in rows.size():
+		var row: Array = rows[i]
+		_key_chip(Vector2(left,507+32*i),row[0],38,row[1],row[2],17)
+	# 4. Percorsi: sempre visibili, peso secondario.
+	var keys := "←  Mulino     •     Allenamento:   →  Cincia    ↑  Il Moro" if pad else "1  Mulino     •     Allenamento:   2  Cincia    3  Il Moro"
+	if game.book.mill: keys += "     •     ↓  Porto" if pad else "     •     4  Porto"
 	draw_rect(Rect2(330,612,620,34),INK)
-	text_at(keys,640,635,16)
+	text_at(keys,640,635,16,MUTED)
+
 
 func _draw() -> void:
 	position = Vector2(sin(clock*117),cos(clock*137))*shake*31
@@ -562,6 +612,7 @@ func _draw() -> void:
 	for p in particles:
 		if p[2] > 0.0:
 			draw_circle(p[0],p[2]*16,Color("fff0b0",minf(p[2]*4,1)))
+	_cue()
 	draw_rect(Rect2(-8,-8,1296,62),INK)
 	text_at("TU",425,36,23,BLUE)
 	var rival_color := GOLD if game.champion else (VIOLET if game.cincia else RED)
@@ -572,29 +623,31 @@ func _draw() -> void:
 			var center := Vector2(640+(1 if i else -1)*(118+39*j),27)
 			draw_circle(center,12,(BLUE if i==0 else rival_color) if game.scores[i]>j else Color("64464a"))
 			draw_circle(center,12,PAPER,false,2,true)
+			if game.phase==Rules.Phase.POINT and game.winner==i and j==game.scores[i]-1:
+				draw_arc(center,17+sin(clock*10)*2,0,TAU,32,GOLD,3,true)
 	text_at("GALLICUS",640,36,24)
 	draw_rect(Rect2(-8,662,1296,68),INK)
-	if pad:
-		text_at("LEVETTA   Muovi        A   Spingi        B   Scarta        X   Canta        Y   Ricomincia        START   Pausa",640,698,19)
-	else:
-		text_at("WASD / Frecce   Muovi       J   Spingi       K   Scarta       L   Canta       R   Ricomincia       Esc   Pausa       M   Audio "+("off" if muted else "on"),640,698,18)
-	if game.phase==Rules.Phase.READY:
+	_footer()
+	if game.phase==Rules.Phase.READY and not paused:
 		_ready_hints()
 	elif game.phase==Rules.Phase.POINT:
-		draw_rect(Rect2(415,314,450,110),INK)
-		text_at(["PUNTO TUO!","PUNTO A "+game.name_of_rival(),"PARI • SI RIPETE"][game.winner],640,365,31)
-		text_at(_bet_text(),640,399,19,GOLD)
+		var outcome := _bet_text()
+		draw_rect(Rect2(415,314,450,110 if outcome!="" else 78),INK)
+		text_at(["PUNTO TUO!","PUNTO A "+game.name_of_rival(),"PARI • SI RIPETE"][game.winner],640,365,31,[BLUE,rival_color,PAPER][game.winner])
+		text_at(outcome,640,399,19,GOLD)
 	if game.phase==Rules.Phase.END or paused:
 		draw_rect(Rect2(-8,-8,1296,736),Color("261c29",0.56))
 		draw_rect(Rect2(350,218,580,288),INK)
 		draw_rect(Rect2(360,228,560,268),Color("eda742"),false,2)
 		var headline := "HAI VINTO!" if game.winner==0 else "VINCE "+game.name_of_rival()
-		text_at("%d   –   %d" % game.scores,640,335,36,BLUE)
+		text_at("%d   –   %d" % game.scores,640,335,36,PAPER)
 		var hint := "A   Rivincita" if pad else "INVIO   Rivincita"
 		var info := _bet_text()
 		if game.winner==0 and not game.practice:
 			info += ("   •   " if info!="" else "")+("Riscatto +2" if game.last_prize==2 else "Vittoria +1")
 			hint = ("A" if pad else "INVIO")+"   Sfida "+Rules.NAMES[(game.stage+1)%6]
+		elif game.winner==1 and not game.practice and game.book.last(game.name_of_rival())>0:
+			info += ("   •   " if info!="" else "")+"Rivincita +2"
 		if game.medal and not paused:
 			_badge(Vector2(640,152),1.12,game.medal)
 			for i in 76:
@@ -607,7 +660,7 @@ func _draw() -> void:
 		if paused:
 			hint = "START   Riprendi" if pad else "ESC   Riprendi"
 			info = "Dopo il canto • "+Rules.TERMS[game.promise] if game.coins>0 or game.bet!=Rules.Bet.NONE else "Canto libero"
-		text_at("PAUSA" if paused else headline,640,286,38)
+		text_at("PAUSA" if paused else headline,640,286,38,PAPER if paused else (BLUE if game.winner==0 else rival_color))
 		text_at(info,640,377,20,GOLD)
 		text_at(hint,640,431,23)
 		if paused:
@@ -618,3 +671,5 @@ func _draw() -> void:
 			text_at("Per il ricamo, vinci l’ultimo punto con una scommessa.",640,465,16)
 		elif game.practice:
 			text_at("Allenamento • Nessun premio",640,465,16)
+		elif game.winner==1:
+			text_at(TIPS[game.stage],640,465,18,PAPER)

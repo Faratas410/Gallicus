@@ -43,6 +43,10 @@ const Book = preload("res://albo.gd")
 var album_path := "user://mulino.cfg"
 var floor_art: Node2D
 var calm := false # Session only, never saved.
+# Visual-only elapsed time on the planted recovery pose.
+var _me_settle := 1.0
+var _rival_settle := 1.0
+const SETTLE_TIME := 0.18
 const ART_ME = preload("res://art/player.png")
 const ART_BRUNO = preload("res://art/bruno.png")
 const ART_MILL = preload("res://art/mulino.png")
@@ -329,7 +333,11 @@ func _physics_process(dt: float) -> void:
 	toss_time = maxf(0.0,toss_time-dt)
 	var before: Vector2 = game.player
 	var was_walk: bool = game.phase==Rules.Phase.PLAY and game.move==Rules.Move.WALK and game.impulse.length_squared()<=1.0
+	var was_recover: bool = game.phase==Rules.Phase.PLAY and game.move==Rules.Move.RECOVER
+	var was_brake: bool = game.phase==Rules.Phase.PLAY and game.ai==Rules.Ai.BRAKE
 	game.step(dt,dir,pending_push,pending_dodge,pending_crow)
+	_me_settle = (_me_settle+dt if was_recover else 0.0) if game.phase==Rules.Phase.PLAY and game.move==Rules.Move.RECOVER else 1.0
+	_rival_settle = (_rival_settle+dt if was_brake else 0.0) if game.phase==Rules.Phase.PLAY and game.ai==Rules.Ai.BRAKE else 1.0
 	_walk_audio(dt,dir,before,was_walk)
 	_update_ambience(dt)
 	pending_push = false
@@ -465,6 +473,10 @@ func _pose(me: bool, singing: bool) -> int:
 	if not running: return Pose.IDLE
 	return Pose.RUN_B if not calm and int(clock*9.0)%2==1 else Pose.RUN_A
 
+func _recovery_amount(me: bool) -> float:
+	if calm or game.phase!=Rules.Phase.PLAY: return 0.0
+	return 1.0-smoothstep(0.0,SETTLE_TIME,_me_settle if me else _rival_settle)
+
 func _sprite(me: bool, pos: Vector2, side: float, pose: int) -> void:
 	var src: Rect2 = ME_RECTS[pose] if me else BRUNO_RECTS[pose]
 	var foot: Vector2 = ME_FEET[pose] if me else BRUNO_FEET[pose]
@@ -479,8 +491,10 @@ func _sprite(me: bool, pos: Vector2, side: float, pose: int) -> void:
 	var breath := 1.0
 	if pose==Pose.IDLE and not calm:
 		breath += sin(clock*4.5+(0.0 if me else 1.6))*0.012
-	# Mirror and breathing both pivot on the planted foot.
-	draw_set_transform(pos,0,Vector2(side,breath))
+	# One short silhouette settle, anchored to the measured foot, not a second ghost sprite.
+	# N bypasses the effect entirely. No position, timing, input or collision change.
+	var settle := _recovery_amount(me) if pose==Pose.IDLE else 0.0
+	draw_set_transform(pos,0,Vector2(side*(1.0+settle*0.075),breath*(1.0-settle*0.12)))
 	draw_texture_rect_region(tex,Rect2((src.position-foot)*px,src.size*px),src,Color.WHITE,false,true)
 	draw_set_transform(Vector2.ZERO)
 	draw_circle(pos,4,INK)

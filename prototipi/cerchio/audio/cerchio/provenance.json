@@ -1,0 +1,2029 @@
+{
+  "title": "Gallicus 2.0 · Il cerchio | Sound originale",
+  "scope": "Prototipo Cerchio, consegna asset e mappa. Nessuna modifica al progetto.",
+  "source": {
+    "repository": "Faratas410/Gallicus",
+    "commit": "03a411a9cc30cf01ebd2e0b88feb4ee90b76a892",
+    "root": "prototipi/cerchio",
+    "files": {
+      "cortile.gd": {
+        "blob_sha": "22e6bf91f4b000a8d133c07aa4c2e1a204ab0551",
+        "link": "https://github.com/Faratas410/Gallicus/blob/03a411a9cc30cf01ebd2e0b88feb4ee90b76a892/prototipi/cerchio/cortile.gd"
+      },
+      "duello.gd": {
+        "blob_sha": "d348c4736b1349eb3562d8bc8da72b31bba78e09",
+        "link": "https://github.com/Faratas410/Gallicus/blob/03a411a9cc30cf01ebd2e0b88feb4ee90b76a892/prototipi/cerchio/duello.gd"
+      },
+      "albo.gd": {
+        "blob_sha": "d057cae080784332c6f42df9fa0211c364bd5a13",
+        "link": "https://github.com/Faratas410/Gallicus/blob/03a411a9cc30cf01ebd2e0b88feb4ee90b76a892/prototipi/cerchio/albo.gd"
+      },
+      "project.godot": {
+        "blob_sha": "7d17efa1f4cf6203ce42d3f42c238ff166c87d92",
+        "link": "https://github.com/Faratas410/Gallicus/blob/03a411a9cc30cf01ebd2e0b88feb4ee90b76a892/prototipi/cerchio/project.godot"
+      }
+    },
+    "effect_emit": [
+      {
+        "line": 63,
+        "slot": "coin"
+      },
+      {
+        "line": 176,
+        "slot": "coin"
+      },
+      {
+        "line": 177,
+        "slot": "sing"
+      },
+      {
+        "line": 181,
+        "slot": "lost"
+      },
+      {
+        "line": 209,
+        "slot": "slide"
+      },
+      {
+        "line": 217,
+        "slot": "push"
+      },
+      {
+        "line": 221,
+        "slot": "breath"
+      },
+      {
+        "line": 250,
+        "slot": "scratch"
+      },
+      {
+        "line": 258,
+        "slot": "feint"
+      },
+      {
+        "line": 285,
+        "slot": "lock"
+      },
+      {
+        "line": 289,
+        "slot": "rush"
+      },
+      {
+        "line": 304,
+        "slot": "scratch"
+      },
+      {
+        "line": 342,
+        "slot": "smash"
+      },
+      {
+        "line": 345,
+        "slot": "block"
+      },
+      {
+        "line": 356,
+        "slot": "smash"
+      },
+      {
+        "line": 375,
+        "slot": "coin"
+      },
+      {
+        "line": 378,
+        "slot": "lost"
+      },
+      {
+        "line": 396,
+        "slot": "point"
+      }
+    ],
+    "procedural_slots": [
+      "push",
+      "slide",
+      "smash",
+      "block",
+      "scratch",
+      "rush",
+      "lock",
+      "point",
+      "feint",
+      "cheer",
+      "breath",
+      "sing",
+      "coin",
+      "lost"
+    ],
+    "mapped_slots": true,
+    "mapped_emissions": true,
+    "verified_art_commit": "5259a80205da7b121e72c2d66cdcd99c962d6fd2",
+    "verified_art_blobs": {
+      "cortile.gd": "ec681ea535e92e0db31f3f39fded20e10bded74d",
+      "duello.gd": "d348c4736b1349eb3562d8bc8da72b31bba78e09",
+      "albo.gd": "d057cae080784332c6f42df9fa0211c364bd5a13",
+      "project.godot": "7d17efa1f4cf6203ce42d3f42c238ff166c87d92"
+    },
+    "verified_art_note": "I file duello.gd, albo.gd e project.godot sono identici. Il blocco audio di cortile.gd, righe 44–103, è identico alle righe 95–154 del nuovo commit."
+  },
+  "generator": "Sound di OpenAI · generate_audio · nuove registrazioni indipendenti",
+  "date_utc": "2026-12-31",
+  "schema_version": 1,
+  "counts": {
+    "direct_emit_calls": 18,
+    "direct_slots": 13,
+    "derived_slots": 1,
+    "new_optional_wav": 8,
+    "delivered_wav": 22,
+    "unique_selected_masters": 20,
+    "master_takes": 26
+  },
+  "format": "RIFF WAVE PCM16 signed little endian, 48000 Hz, 20 mono e 2 stereo.",
+  "processing": "Ogni WAV è ricavato da un solo originale Sound. Canali mediati per i mono, filtro Butterworth passa-banda 3° ordine applicato nei due sensi, tagli, eventuale raccordo interno sullo stesso take, variazione di velocità con ricampionamento polifase, bordi a seno quadro e guadagno offline. Per gli ambienti, attenuazione dinamica stereo collegata dei picchi, ampiezza stereo regolata, raccordo a potenza costante e rotazione del file su tratto continuo. Nessuna sintesi e nessun tono storico.",
+  "units": {
+    "source_ranges": "ms, intervalli semichiusi del master a 48 kHz",
+    "loop_end": "frame escluso da impostare in importazione. Nessun loop incorporato nei WAV",
+    "band_edges_hz": [
+      0,
+      80,
+      200,
+      500,
+      1300,
+      3000,
+      6000,
+      10000,
+      24001
+    ],
+    "band_power_pct": "Welch sul segnale medio dei canali",
+    "gain_db": "Guadagno finale già applicato al montaggio dopo filtraggio. Non applicarlo nel gioco.",
+    "peak": "dBFS campioni, dBTP stimati a 4× e verifica FFmpeg ebur128",
+    "k_rms_50ms_max_dbfs": "RMS ponderato K max su 50 ms, non LUFS integrati",
+    "onset": "RMS a blocchi di 1 ms, soglia 20 dB sotto il massimo di blocco",
+    "seam": "null sugli effetti brevi. LSB in unità di PCM16."
+  },
+  "integration": {
+    "path": "res://audio/cerchio/",
+    "pitch_scale": 1,
+    "volume_db": 0,
+    "normalize_import": false,
+    "trim_import": false,
+    "one_voice_for_cheer": true,
+    "music": false,
+    "runtime_tested": false
+  },
+  "files": [
+    {
+      "cue": "lock",
+      "file": "audio/cerchio/lock.wav",
+      "source_take": "lock",
+      "sound_task_id": "audiogen_6b36bc351baab71bcb3370a4bf832548",
+      "master_sha256": "f24ecea9bc25ca004b36e69d0f954a095715f1a986623ef71c06f2a19c500e9e",
+      "sha256": "f2b686a25e061ef473a12d74710c8b2931f7100e15066ec11d50f41350c7f5d2",
+      "bytes": 4448,
+      "seam": null,
+      "edit": {
+        "in_out_ms": [
+          [
+            40,
+            90
+          ]
+        ],
+        "join_equal_power_frames": 0,
+        "bandpass_hz": [
+          150,
+          5700
+        ],
+        "speed": 1.09,
+        "fade_in_out_ms": [
+          1.1,
+          14
+        ],
+        "gain_db": -2.294263
+      },
+      "gain_db_runtime": 0,
+      "pitch_scale_runtime": 1,
+      "frames": 2202,
+      "duration_ms": 45.875,
+      "channels": 1,
+      "peak_dbfs": -8.511,
+      "true_peak_dbtp_4x": -8.5,
+      "rms_dbfs": -23.875,
+      "k_rms_50ms_max_dbfs": -23.421,
+      "dc_mean_abs_max": 1.947e-05,
+      "samples_at_full_scale": 0,
+      "band_power_pct": [
+        0.0,
+        0.0,
+        0.14,
+        86.91,
+        12.82,
+        0.13,
+        0.0,
+        0.0
+      ],
+      "peak_spectral_hz": 828,
+      "rolloff_95_hz": 1373,
+      "first_last_lsb": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "onset_ms_rel_minus20": 3,
+      "last_ms_rel_minus20": 13,
+      "peak_time_ms": 5.229,
+      "events": [
+        {
+          "stato": "esistente",
+          "riferimento": "duello.gd:285",
+          "condizione": "AIM o REAIM → LOCK",
+          "azione": "Direzione e traiettoria fissate. Ora si può scartare.",
+          "intenzione": "Decisione immediata",
+          "suono": "Un solo toc di acero cavo, netto, corto e riconoscibile.",
+          "aggancio": "Priorità massima. Nessun ritardo o cambio di pitch. Finestra nominale 220, 240 o 320 ms."
+        }
+      ],
+      "runtime_role": "esistente",
+      "ffmpeg_true_peak_dbfs": -8.5,
+      "master_filename": "music-0.6s-9971c18a609c.wav",
+      "sample_rate_hz": 48000,
+      "pcm_bits": 16,
+      "runtime_voices_per_trigger": 1
+    },
+    {
+      "cue": "scratch",
+      "file": "audio/cerchio/scratch.wav",
+      "source_take": "scratch",
+      "sound_task_id": "audiogen_6b36bc66705ed74205600495d129538c",
+      "master_sha256": "74cf5303b008b9ea6f46ed1ce1aec916fabca6253db98df2b42e2de05413a683",
+      "sha256": "eaa30709f9386e4a5314e21c3846f698c7d395887bb8852cca9bb8747529768c",
+      "bytes": 19346,
+      "seam": null,
+      "edit": {
+        "in_out_ms": [
+          [
+            146,
+            337
+          ]
+        ],
+        "join_equal_power_frames": 0,
+        "bandpass_hz": [
+          170,
+          4400
+        ],
+        "speed": 0.95,
+        "fade_in_out_ms": [
+          6,
+          25
+        ],
+        "gain_db": 21.094903
+      },
+      "gain_db_runtime": 0,
+      "pitch_scale_runtime": 1,
+      "frames": 9651,
+      "duration_ms": 201.062,
+      "channels": 1,
+      "peak_dbfs": -16.852,
+      "true_peak_dbtp_4x": -16.852,
+      "rms_dbfs": -33.935,
+      "k_rms_50ms_max_dbfs": -28.0,
+      "dc_mean_abs_max": 1.12e-06,
+      "samples_at_full_scale": 0,
+      "band_power_pct": [
+        0.0,
+        0.03,
+        12.53,
+        49.27,
+        24.0,
+        13.91,
+        0.26,
+        0.0
+      ],
+      "peak_spectral_hz": 562,
+      "rolloff_95_hz": 3902,
+      "first_last_lsb": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "onset_ms_rel_minus20": 4,
+      "last_ms_rel_minus20": 186,
+      "peak_time_ms": 127.521,
+      "events": [
+        {
+          "stato": "esistente",
+          "riferimento": "duello.gd:250",
+          "condizione": "SEEK → AIM o FEINT",
+          "azione": "Il rivale entra in portata. Inizia la preparazione, la mira non è bloccata.",
+          "intenzione": "Anticipazione prudente",
+          "suono": "Raschiata granulosa sul suolo, senza nota d’allarme.",
+          "aggancio": "Subito. Non usarlo per lo scarto."
+        },
+        {
+          "stato": "esistente",
+          "riferimento": "duello.gd:304",
+          "condizione": "CHARGE → REAIM",
+          "azione": "Il campione conclude la prima corsa senza contatto e prepara la seconda.",
+          "intenzione": "Ritrovare il tempo",
+          "suono": "La stessa raschiata ricuce le due azioni.",
+          "aggancio": "Resta una preparazione per 360 ms nominali."
+        }
+      ],
+      "runtime_role": "esistente",
+      "ffmpeg_true_peak_dbfs": -16.9,
+      "master_filename": "music-0.7s-d4e242a9bbe4.wav",
+      "sample_rate_hz": 48000,
+      "pcm_bits": 16,
+      "runtime_voices_per_trigger": 1
+    },
+    {
+      "cue": "rush",
+      "file": "audio/cerchio/rush.wav",
+      "source_take": "rush",
+      "sound_task_id": "audiogen_6b36bc6d032d4bdbef9a6a54290b7861",
+      "master_sha256": "e0859de61ed74f66baf7f94cd9d77a5ac2d0f545b6c1a873278e02214ade2e7b",
+      "sha256": "8747351a2f4d8b5ebc353b9caaf5fbdcc60194c556ee679042f8799b6594ec66",
+      "bytes": 17420,
+      "seam": null,
+      "edit": {
+        "in_out_ms": [
+          [
+            361,
+            542
+          ]
+        ],
+        "join_equal_power_frames": 0,
+        "bandpass_hz": [
+          175,
+          5400
+        ],
+        "speed": 1,
+        "fade_in_out_ms": [
+          6,
+          24
+        ],
+        "gain_db": 5.625444
+      },
+      "gain_db_runtime": 0,
+      "pitch_scale_runtime": 1,
+      "frames": 8688,
+      "duration_ms": 181.0,
+      "channels": 1,
+      "peak_dbfs": -15.199,
+      "true_peak_dbtp_4x": -15.19,
+      "rms_dbfs": -29.278,
+      "k_rms_50ms_max_dbfs": -24.4,
+      "dc_mean_abs_max": 1.19e-06,
+      "samples_at_full_scale": 0,
+      "band_power_pct": [
+        0.0,
+        12.94,
+        66.58,
+        18.27,
+        1.75,
+        0.46,
+        0.01,
+        0.0
+      ],
+      "peak_spectral_hz": 257,
+      "rolloff_95_hz": 867,
+      "first_last_lsb": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "onset_ms_rel_minus20": 5,
+      "last_ms_rel_minus20": 129,
+      "peak_time_ms": 76.667,
+      "events": [
+        {
+          "stato": "esistente",
+          "riferimento": "duello.gd:289",
+          "condizione": "LOCK → CHARGE",
+          "azione": "Inizia la corsa del rivale.",
+          "intenzione": "Velocità in arrivo",
+          "suono": "Ventata piena, corta, senza colpo.",
+          "aggancio": "Una volta. Nessuna seconda emissione alla curva di Randa o Faro."
+        }
+      ],
+      "runtime_role": "esistente",
+      "ffmpeg_true_peak_dbfs": -15.2,
+      "master_filename": "music-0.7s-f0765d511012.wav",
+      "sample_rate_hz": 48000,
+      "pcm_bits": 16,
+      "runtime_voices_per_trigger": 1
+    },
+    {
+      "cue": "slide",
+      "file": "audio/cerchio/slide.wav",
+      "source_take": "slide",
+      "sound_task_id": "audiogen_6b36bc753199ae9707a4b5f2894662d4",
+      "master_sha256": "662b6721aa9270741a26714527d8361f41a34aac79ad8dfad12161f3bbe0d266",
+      "sha256": "cdea59d7e5322f6fa9acefdfacd17c086ba0615c47943093afb820005e0849ae",
+      "bytes": 17136,
+      "seam": null,
+      "edit": {
+        "in_out_ms": [
+          [
+            205,
+            367
+          ]
+        ],
+        "join_equal_power_frames": 0,
+        "bandpass_hz": [
+          185,
+          4700
+        ],
+        "speed": 0.91,
+        "fade_in_out_ms": [
+          4,
+          25
+        ],
+        "gain_db": 14.22453
+      },
+      "gain_db_runtime": 0,
+      "pitch_scale_runtime": 1,
+      "frames": 8546,
+      "duration_ms": 178.042,
+      "channels": 1,
+      "peak_dbfs": -17.553,
+      "true_peak_dbtp_4x": -17.54,
+      "rms_dbfs": -31.127,
+      "k_rms_50ms_max_dbfs": -25.5,
+      "dc_mean_abs_max": 8e-07,
+      "samples_at_full_scale": 0,
+      "band_power_pct": [
+        0.0,
+        0.05,
+        14.9,
+        32.07,
+        20.96,
+        31.84,
+        0.17,
+        0.0
+      ],
+      "peak_spectral_hz": 445,
+      "rolloff_95_hz": 4910,
+      "first_last_lsb": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "onset_ms_rel_minus20": 11,
+      "last_ms_rel_minus20": 145,
+      "peak_time_ms": 62.125,
+      "events": [
+        {
+          "stato": "esistente",
+          "riferimento": "duello.gd:209",
+          "condizione": "WALK → DODGE",
+          "azione": "Scarto eseguito. Può aver già rotto la promessa.",
+          "intenzione": "Agilità",
+          "suono": "Scivolata granulosa e leggera.",
+          "aggancio": "Sul cambio di stato, mai alla pressione rifiutata. Durata mossa 155 ms."
+        }
+      ],
+      "runtime_role": "esistente",
+      "ffmpeg_true_peak_dbfs": -17.5,
+      "master_filename": "music-0.7s-d938d8e29d8d.wav",
+      "sample_rate_hz": 48000,
+      "pcm_bits": 16,
+      "runtime_voices_per_trigger": 1
+    },
+    {
+      "cue": "smash",
+      "file": "audio/cerchio/smash.wav",
+      "source_take": "smash",
+      "sound_task_id": "audiogen_6b36bc7d4ee9553adff843adf495c19d",
+      "master_sha256": "5dfd33e4bcf10b0429c88a45edaecb022ce24a3d166ab8d66ee580542b94b1d7",
+      "sha256": "06f283d809fda83da3bc7813a717f5147ea77d49cf9aa13b4badc5b4651e0093",
+      "bytes": 14198,
+      "seam": null,
+      "edit": {
+        "in_out_ms": [
+          [
+            34,
+            177
+          ]
+        ],
+        "join_equal_power_frames": 0,
+        "bandpass_hz": [
+          75,
+          5200
+        ],
+        "speed": 0.97,
+        "fade_in_out_ms": [
+          1.6,
+          28
+        ],
+        "gain_db": -2.999224
+      },
+      "gain_db_runtime": 0,
+      "pitch_scale_runtime": 1,
+      "frames": 7077,
+      "duration_ms": 147.438,
+      "channels": 1,
+      "peak_dbfs": -9.801,
+      "true_peak_dbtp_4x": -9.8,
+      "rms_dbfs": -26.205,
+      "k_rms_50ms_max_dbfs": -21.812,
+      "dc_mean_abs_max": 1.452e-05,
+      "samples_at_full_scale": 0,
+      "band_power_pct": [
+        0.25,
+        17.9,
+        74.92,
+        6.9,
+        0.03,
+        0.01,
+        0.0,
+        0.0
+      ],
+      "peak_spectral_hz": 363,
+      "rolloff_95_hz": 539,
+      "first_last_lsb": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "onset_ms_rel_minus20": 8,
+      "last_ms_rel_minus20": 62,
+      "peak_time_ms": 14.021,
+      "events": [
+        {
+          "stato": "esistente",
+          "riferimento": "duello.gd:342",
+          "condizione": "_contacts, rivale esposto",
+          "azione": "Spinta connessa durante BRAKE o RETREAT. Il rivale passa a HIT.",
+          "intenzione": "Soddisfazione del contatto",
+          "suono": "Rimbalzo rotondo di un cuscino imbottito.",
+          "aggancio": "Reazione comune ai due lati. Nessun suono di vittoria aggiunto."
+        },
+        {
+          "stato": "esistente",
+          "riferimento": "duello.gd:356",
+          "condizione": "_contacts, CHARGE",
+          "azione": "La carica raggiunge il giocatore, che passa a STUN.",
+          "intenzione": "Peso e sorpresa",
+          "suono": "Lo stesso contatto soffice, breve e neutrale.",
+          "aggancio": "Mantenere sulla collisione reale, distinto da rush."
+        }
+      ],
+      "runtime_role": "esistente",
+      "ffmpeg_true_peak_dbfs": -9.8,
+      "master_filename": "music-0.8s-d02c87079895.wav",
+      "sample_rate_hz": 48000,
+      "pcm_bits": 16,
+      "runtime_voices_per_trigger": 1
+    },
+    {
+      "cue": "push",
+      "file": "audio/cerchio/push.wav",
+      "source_take": "push",
+      "sound_task_id": "audiogen_6b36bc86336f1674cdd020098a6de56d",
+      "master_sha256": "7eb9c232b9371261afc6911000e28d07071d7841db0f7c1eb5ffc7b2529f1b2c",
+      "sha256": "ae63fcc309b7b7d99d6ad71010c35fdf323c50b91825ece7258d41195a9cb06b",
+      "bytes": 13392,
+      "seam": null,
+      "edit": {
+        "in_out_ms": [
+          [
+            201,
+            315
+          ]
+        ],
+        "join_equal_power_frames": 0,
+        "bandpass_hz": [
+          165,
+          4500
+        ],
+        "speed": 0.82,
+        "fade_in_out_ms": [
+          4,
+          22
+        ],
+        "gain_db": 24.554736
+      },
+      "gain_db_runtime": 0,
+      "pitch_scale_runtime": 1,
+      "frames": 6674,
+      "duration_ms": 139.042,
+      "channels": 1,
+      "peak_dbfs": -13.2,
+      "true_peak_dbtp_4x": -13.2,
+      "rms_dbfs": -33.341,
+      "k_rms_50ms_max_dbfs": -28.454,
+      "dc_mean_abs_max": 6.11e-06,
+      "samples_at_full_scale": 0,
+      "band_power_pct": [
+        0.0,
+        0.2,
+        1.71,
+        6.09,
+        67.51,
+        24.49,
+        0.0,
+        0.0
+      ],
+      "peak_spectral_hz": 1898,
+      "rolloff_95_hz": 3726,
+      "first_last_lsb": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "onset_ms_rel_minus20": 4,
+      "last_ms_rel_minus20": 93,
+      "peak_time_ms": 87.688,
+      "events": [
+        {
+          "stato": "esistente",
+          "riferimento": "duello.gd:217",
+          "condizione": "WALK → PUSH",
+          "azione": "Scatto in avanti accettato, anche a vuoto.",
+          "intenzione": "Slancio",
+          "suono": "Piccolo ventaglio di piume con attacco secco.",
+          "aggancio": "Una volta sia nella versione normale sia nella rincorsa lunga. Nessun punto implicito."
+        }
+      ],
+      "runtime_role": "esistente",
+      "ffmpeg_true_peak_dbfs": -13.2,
+      "master_filename": "music-0.6s-c6e1a80eb4c3.wav",
+      "sample_rate_hz": 48000,
+      "pcm_bits": 16,
+      "runtime_voices_per_trigger": 1
+    },
+    {
+      "cue": "block",
+      "file": "audio/cerchio/block.wav",
+      "source_take": "block",
+      "sound_task_id": "audiogen_6b36bc8e6c92505126c5835f57945852",
+      "master_sha256": "f9d4aef2e783e983719b6ab872bdeefcd2c2e2c42d3a077893fdf528bfe98816",
+      "sha256": "448b96e6dd0b389531de03655462858d75a5dba614b36db018db7b278332f3eb",
+      "bytes": 9350,
+      "seam": null,
+      "edit": {
+        "in_out_ms": [
+          [
+            72,
+            198
+          ]
+        ],
+        "join_equal_power_frames": 0,
+        "bandpass_hz": [
+          150,
+          4300
+        ],
+        "speed": 1.3,
+        "fade_in_out_ms": [
+          1.2,
+          22
+        ],
+        "gain_db": -1.983905
+      },
+      "gain_db_runtime": 0,
+      "pitch_scale_runtime": 1,
+      "frames": 4653,
+      "duration_ms": 96.938,
+      "channels": 1,
+      "peak_dbfs": -12.373,
+      "true_peak_dbtp_4x": -12.363,
+      "rms_dbfs": -25.956,
+      "k_rms_50ms_max_dbfs": -23.2,
+      "dc_mean_abs_max": 1.72e-06,
+      "samples_at_full_scale": 0,
+      "band_power_pct": [
+        0.0,
+        18.65,
+        80.57,
+        0.72,
+        0.05,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "peak_spectral_hz": 222,
+      "rolloff_95_hz": 246,
+      "first_last_lsb": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "onset_ms_rel_minus20": 6,
+      "last_ms_rel_minus20": 34,
+      "peak_time_ms": 7.438,
+      "events": [
+        {
+          "stato": "esistente",
+          "riferimento": "duello.gd:345",
+          "condizione": "_contacts, rivale coperto",
+          "azione": "La spinta incontra un rivale non esposto e il giocatore arretra.",
+          "intenzione": "Resistenza elastica",
+          "suono": "Un rimbalzo sordo, corto e gommoso.",
+          "aggancio": "Può precedere smash nello stesso tick se il rivale è in carica e il divario è inferiore a CONTACT."
+        }
+      ],
+      "runtime_role": "esistente",
+      "ffmpeg_true_peak_dbfs": -12.4,
+      "master_filename": "music-0.6s-d02c7f0f9a3c.wav",
+      "sample_rate_hz": 48000,
+      "pcm_bits": 16,
+      "runtime_voices_per_trigger": 1
+    },
+    {
+      "cue": "feint",
+      "file": "audio/cerchio/feint.wav",
+      "source_take": "feint_b",
+      "sound_task_id": "audiogen_6b36bd8a0234688f4c4c72c02447fa21",
+      "master_sha256": "fe1cb4ca9254f7475674c386828d470451f8e803eed7ebb15adeac6d3833c4e8",
+      "sha256": "52d600a18f11e5da9cb604cfdfbdb6b1f189f1e2dd0edf77d3bdddd38ba22f5a",
+      "bytes": 14732,
+      "seam": null,
+      "edit": {
+        "in_out_ms": [
+          [
+            145,
+            298
+          ]
+        ],
+        "join_equal_power_frames": 0,
+        "bandpass_hz": [
+          210,
+          5350
+        ],
+        "speed": 1,
+        "fade_in_out_ms": [
+          5,
+          20
+        ],
+        "gain_db": 5.44974
+      },
+      "gain_db_runtime": 0,
+      "pitch_scale_runtime": 1,
+      "frames": 7344,
+      "duration_ms": 153.0,
+      "channels": 1,
+      "peak_dbfs": -18.266,
+      "true_peak_dbtp_4x": -18.266,
+      "rms_dbfs": -33.787,
+      "k_rms_50ms_max_dbfs": -29.3,
+      "dc_mean_abs_max": 2.62e-06,
+      "samples_at_full_scale": 0,
+      "band_power_pct": [
+        0.0,
+        1.59,
+        73.19,
+        10.8,
+        4.2,
+        9.64,
+        0.58,
+        0.0
+      ],
+      "peak_spectral_hz": 316,
+      "rolloff_95_hz": 4417,
+      "first_last_lsb": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "onset_ms_rel_minus20": 7,
+      "last_ms_rel_minus20": 116,
+      "peak_time_ms": 90.917,
+      "events": [
+        {
+          "stato": "esistente",
+          "riferimento": "duello.gd:258",
+          "condizione": "FEINT → REAIM",
+          "azione": "Termina la finta del campione. La mira resta mobile.",
+          "intenzione": "Esitazione comica",
+          "suono": "Breve fruscio di piume che si ritrae.",
+          "aggancio": "Dopo la finta, non al suo inizio. REAIM dura 320 ms nominali."
+        }
+      ],
+      "runtime_role": "esistente",
+      "ffmpeg_true_peak_dbfs": -18.3,
+      "master_filename": "music-0.9s-4212d66c60b4.wav",
+      "sample_rate_hz": 48000,
+      "pcm_bits": 16,
+      "runtime_voices_per_trigger": 1
+    },
+    {
+      "cue": "point",
+      "file": "audio/cerchio/point.wav",
+      "source_take": "point_b",
+      "sound_task_id": "audiogen_6b36bd77845c1d9889a342b393ac9f11",
+      "master_sha256": "71c2dfc25def43eca64b280714c9acb65c6f84496ad36c71d479163b433eba7e",
+      "sha256": "038423672b6805f540d444b98ed3da88e5ee7525d666625bc59d1222bf1c992c",
+      "bytes": 28268,
+      "seam": null,
+      "edit": {
+        "in_out_ms": [
+          [
+            220,
+            325
+          ],
+          [
+            530,
+            726
+          ]
+        ],
+        "join_equal_power_frames": 336,
+        "bandpass_hz": [
+          95,
+          5200
+        ],
+        "speed": 1,
+        "fade_in_out_ms": [
+          1.3,
+          45
+        ],
+        "gain_db": -1.363107
+      },
+      "gain_db_runtime": 0,
+      "pitch_scale_runtime": 1,
+      "frames": 14112,
+      "duration_ms": 294.0,
+      "channels": 1,
+      "peak_dbfs": -10.084,
+      "true_peak_dbtp_4x": -10.049,
+      "rms_dbfs": -29.734,
+      "k_rms_50ms_max_dbfs": -22.3,
+      "dc_mean_abs_max": 7.1e-07,
+      "samples_at_full_scale": 0,
+      "band_power_pct": [
+        0.0,
+        3.59,
+        20.26,
+        46.75,
+        15.25,
+        14.0,
+        0.15,
+        0.0
+      ],
+      "peak_spectral_hz": 222,
+      "rolloff_95_hz": 4078,
+      "first_last_lsb": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "onset_ms_rel_minus20": 6,
+      "last_ms_rel_minus20": 180,
+      "peak_time_ms": 138.562,
+      "events": [
+        {
+          "stato": "esistente",
+          "riferimento": "duello.gd:396",
+          "condizione": "_score, POINT o END",
+          "azione": "Uscita di uno o di entrambi. Anche sul pari e sul punto decisivo.",
+          "intenzione": "Punteggiatura neutra",
+          "suono": "Due scatti ravvicinati del contatore e chiusura più corposa.",
+          "aggancio": "Una volta. Un pareggio non assegna punti, il suono segna la fine dello scambio."
+        }
+      ],
+      "runtime_role": "esistente",
+      "ffmpeg_true_peak_dbfs": -10.0,
+      "master_filename": "music-1.1s-f3c20b791d24.wav",
+      "sample_rate_hz": 48000,
+      "pcm_bits": 16,
+      "runtime_voices_per_trigger": 1
+    },
+    {
+      "cue": "cheer",
+      "file": "audio/cerchio/cheer.wav",
+      "source_take": "cheer",
+      "sound_task_id": "audiogen_6b36bcb6d5ecf12956b95a938b7b0002",
+      "master_sha256": "082edd0c74da19345dd6f8b8cfb4922db092ee5eab0af0be96c512728aa7c210",
+      "sha256": "2c61353e6fef3580a2170f07749fe96333ba18121a5da3fae081a8db3e7daf74",
+      "bytes": 93932,
+      "seam": null,
+      "edit": {
+        "in_out_ms": [
+          [
+            177,
+            1155
+          ]
+        ],
+        "join_equal_power_frames": 0,
+        "bandpass_hz": [
+          150,
+          4100
+        ],
+        "speed": 1,
+        "fade_in_out_ms": [
+          4,
+          45
+        ],
+        "gain_db": 8.143877
+      },
+      "gain_db_runtime": 0,
+      "pitch_scale_runtime": 1,
+      "frames": 46944,
+      "duration_ms": 978.0,
+      "channels": 1,
+      "peak_dbfs": -22.141,
+      "true_peak_dbtp_4x": -22.128,
+      "rms_dbfs": -36.935,
+      "k_rms_50ms_max_dbfs": -28.7,
+      "dc_mean_abs_max": 2e-08,
+      "samples_at_full_scale": 0,
+      "band_power_pct": [
+        0.0,
+        0.01,
+        9.7,
+        87.49,
+        2.77,
+        0.04,
+        0.0,
+        0.0
+      ],
+      "peak_spectral_hz": 726,
+      "rolloff_95_hz": 1125,
+      "first_last_lsb": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "onset_ms_rel_minus20": 9,
+      "last_ms_rel_minus20": 919,
+      "peak_time_ms": 892.812,
+      "events": [
+        {
+          "stato": "derivato",
+          "riferimento": "cortile.gd:75-88",
+          "condizione": "_effect, solo point",
+          "azione": "Reazione della tribuna allo scambio concluso, incluso il pari.",
+          "intenzione": "Partecipazione",
+          "suono": "Coro breve di galline sullo sfondo.",
+          "aggancio": "Una volta a 1× e 0 dB. Sostituire il triplo pitch. Su sing e smash solo animazione del pubblico."
+        }
+      ],
+      "runtime_role": "derivato",
+      "ffmpeg_true_peak_dbfs": -22.1,
+      "master_filename": "music-1.5s-0ce2971d35e5.wav",
+      "sample_rate_hz": 48000,
+      "pcm_bits": 16,
+      "runtime_voices_per_trigger": 1
+    },
+    {
+      "cue": "breath",
+      "file": "audio/cerchio/breath.wav",
+      "source_take": "breath",
+      "sound_task_id": "audiogen_6b36bcbe13110dd863f53d5715d40b7a",
+      "master_sha256": "77667d1a5f6108e7b1cba64df471e2ab0e2f90e18951f827ac694c1c7a934035",
+      "sha256": "76d5f20ba4aff5e3c68884589e0259a3457ffb81c50139a2c1db2a309bcd3302",
+      "bytes": 22764,
+      "seam": null,
+      "edit": {
+        "in_out_ms": [
+          [
+            176,
+            389
+          ]
+        ],
+        "join_equal_power_frames": 0,
+        "bandpass_hz": [
+          145,
+          5700
+        ],
+        "speed": 0.9,
+        "fade_in_out_ms": [
+          5,
+          30
+        ],
+        "gain_db": 6.577511
+      },
+      "gain_db_runtime": 0,
+      "pitch_scale_runtime": 1,
+      "frames": 11360,
+      "duration_ms": 236.667,
+      "channels": 1,
+      "peak_dbfs": -18.616,
+      "true_peak_dbtp_4x": -18.601,
+      "rms_dbfs": -34.75,
+      "k_rms_50ms_max_dbfs": -28.4,
+      "dc_mean_abs_max": 1.5e-07,
+      "samples_at_full_scale": 0,
+      "band_power_pct": [
+        0.0,
+        7.63,
+        58.35,
+        14.64,
+        11.36,
+        7.9,
+        0.13,
+        0.0
+      ],
+      "peak_spectral_hz": 351,
+      "rolloff_95_hz": 3562,
+      "first_last_lsb": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "onset_ms_rel_minus20": 30,
+      "last_ms_rel_minus20": 184,
+      "peak_time_ms": 111.75,
+      "events": [
+        {
+          "stato": "esistente",
+          "riferimento": "duello.gd:221",
+          "condizione": "WALK → CROW",
+          "azione": "Canto accettato, giocatore non già in provocazione.",
+          "intenzione": "Attesa",
+          "suono": "Mantice che prende aria e si gonfia.",
+          "aggancio": "Non anticipare sing. Il canto può essere interrotto. Preparazione nominale 270 o 390 ms."
+        }
+      ],
+      "runtime_role": "esistente",
+      "ffmpeg_true_peak_dbfs": -18.6,
+      "master_filename": "music-0.7s-d51197418cb9.wav",
+      "sample_rate_hz": 48000,
+      "pcm_bits": 16,
+      "runtime_voices_per_trigger": 1
+    },
+    {
+      "cue": "sing",
+      "file": "audio/cerchio/sing.wav",
+      "source_take": "sing",
+      "sound_task_id": "audiogen_6b36bcc687eabadc8af9912a7de0d2c5",
+      "master_sha256": "f2d653a29d1a830ddd84ec625d733bc45d4d74083162c05d3c138888e76920c2",
+      "sha256": "12058745233236fb5380c8fbacc02fe30133c50c198ba021bae0e52bed549cc8",
+      "bytes": 33144,
+      "seam": null,
+      "edit": {
+        "in_out_ms": [
+          [
+            217,
+            341
+          ],
+          [
+            449,
+            663
+          ]
+        ],
+        "join_equal_power_frames": 336,
+        "bandpass_hz": [
+          175,
+          4100
+        ],
+        "speed": 0.96,
+        "fade_in_out_ms": [
+          2,
+          112
+        ],
+        "gain_db": -9.931515
+      },
+      "gain_db_runtime": 0,
+      "pitch_scale_runtime": 1,
+      "frames": 16550,
+      "duration_ms": 344.792,
+      "channels": 1,
+      "peak_dbfs": -18.697,
+      "true_peak_dbtp_4x": -18.697,
+      "rms_dbfs": -30.117,
+      "k_rms_50ms_max_dbfs": -26.0,
+      "dc_mean_abs_max": 6.6e-07,
+      "samples_at_full_scale": 0,
+      "band_power_pct": [
+        0.0,
+        0.0,
+        1.54,
+        91.85,
+        6.53,
+        0.08,
+        0.0,
+        0.0
+      ],
+      "peak_spectral_hz": 656,
+      "rolloff_95_hz": 1312,
+      "first_last_lsb": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "onset_ms_rel_minus20": 3,
+      "last_ms_rel_minus20": 307,
+      "peak_time_ms": 52.771,
+      "events": [
+        {
+          "stato": "esistente",
+          "riferimento": "duello.gd:177",
+          "condizione": "_finish_song",
+          "azione": "Canto concluso, anche senza moneta.",
+          "intenzione": "Orgoglio buffo",
+          "suono": "Richiamo compatto a due sillabe del gallo cartoon.",
+          "aggancio": "Solo a fine canto. Nessun cheer acustico su sing."
+        }
+      ],
+      "runtime_role": "esistente",
+      "ffmpeg_true_peak_dbfs": -18.7,
+      "master_filename": "music-1.2s-1f5f4b03d9dd.wav",
+      "sample_rate_hz": 48000,
+      "pcm_bits": 16,
+      "runtime_voices_per_trigger": 1
+    },
+    {
+      "cue": "coin",
+      "file": "audio/cerchio/coin.wav",
+      "source_take": "coin_b",
+      "sound_task_id": "audiogen_6b36bd7f3d18fa91e6c2480718cab027",
+      "master_sha256": "864501efe9b515d70e9a44ca9a74a30017c15989556c65cfeb78949b65ec80c8",
+      "sha256": "072f0cbafa1e445f10de90275570cc9c3eb99e5bb730a6f71e3ef211c0a7094f",
+      "bytes": 21816,
+      "seam": null,
+      "edit": {
+        "in_out_ms": [
+          [
+            89,
+            216
+          ]
+        ],
+        "join_equal_power_frames": 0,
+        "bandpass_hz": [
+          525,
+          4490
+        ],
+        "speed": 0.56,
+        "fade_in_out_ms": [
+          1.6,
+          48
+        ],
+        "gain_db": 4.032929
+      },
+      "gain_db_runtime": 0,
+      "pitch_scale_runtime": 1,
+      "frames": 10886,
+      "duration_ms": 226.792,
+      "channels": 1,
+      "peak_dbfs": -16.209,
+      "true_peak_dbtp_4x": -16.199,
+      "rms_dbfs": -35.713,
+      "k_rms_50ms_max_dbfs": -27.1,
+      "dc_mean_abs_max": 1e-08,
+      "samples_at_full_scale": 0,
+      "band_power_pct": [
+        0.0,
+        0.0,
+        0.8,
+        22.84,
+        29.86,
+        46.5,
+        0.0,
+        0.0
+      ],
+      "peak_spectral_hz": 3445,
+      "rolloff_95_hz": 3468,
+      "first_last_lsb": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "onset_ms_rel_minus20": 9,
+      "last_ms_rel_minus20": 128,
+      "peak_time_ms": 10.25,
+      "events": [
+        {
+          "stato": "esistente",
+          "riferimento": "duello.gd:63",
+          "condizione": "buy_stride",
+          "azione": "Acquisto riuscito della rincorsa lunga in READY.",
+          "intenzione": "Conferma di spesa",
+          "suono": "Breve tintinnio smorzato di un gettone.",
+          "aggancio": "Nessun suono se rifiutato. Evitare un secondo clic su F."
+        },
+        {
+          "stato": "esistente",
+          "riferimento": "duello.gd:176",
+          "condizione": "_finish_song, Bet.OPEN",
+          "azione": "Il canto apre una puntata e consuma una moneta.",
+          "intenzione": "Impegno",
+          "suono": "Stesso gettone. Il contesto visivo mostra il lancio.",
+          "aggancio": "Emesso immediatamente prima di sing. Nessun gettone nei canti liberi."
+        },
+        {
+          "stato": "esistente",
+          "riferimento": "duello.gd:375",
+          "condizione": "_score, Bet.WON",
+          "azione": "Punto del giocatore con promessa rispettata.",
+          "intenzione": "Riscossione",
+          "suono": "Stesso gettone in contrasto con il contatore di legno.",
+          "aggancio": "Prima di point. Nessun secondo effetto per il premio finale o per il rimborso."
+        }
+      ],
+      "runtime_role": "esistente",
+      "ffmpeg_true_peak_dbfs": -16.2,
+      "master_filename": "music-1.2s-f15efcda9e29.wav",
+      "sample_rate_hz": 48000,
+      "pcm_bits": 16,
+      "runtime_voices_per_trigger": 1
+    },
+    {
+      "cue": "lost",
+      "file": "audio/cerchio/lost.wav",
+      "source_take": "lost",
+      "sound_task_id": "audiogen_6b36bcd7afabe7b957e397a4be4dbc80",
+      "master_sha256": "2b4b65a6210df88225409ebb9dd7685866a37f8781d3e0b4362586ef7233d1a6",
+      "sha256": "b22fc0618efdaa433d81c68e56d9a8ad25cfc1d059585e248a769fde94e0b4b5",
+      "bytes": 36428,
+      "seam": null,
+      "edit": {
+        "in_out_ms": [
+          [
+            104,
+            483
+          ]
+        ],
+        "join_equal_power_frames": 0,
+        "bandpass_hz": [
+          125,
+          4300
+        ],
+        "speed": 1,
+        "fade_in_out_ms": [
+          5,
+          32
+        ],
+        "gain_db": -1.259157
+      },
+      "gain_db_runtime": 0,
+      "pitch_scale_runtime": 1,
+      "frames": 18192,
+      "duration_ms": 379.0,
+      "channels": 1,
+      "peak_dbfs": -14.724,
+      "true_peak_dbtp_4x": -14.7,
+      "rms_dbfs": -33.272,
+      "k_rms_50ms_max_dbfs": -27.239,
+      "dc_mean_abs_max": 1.018e-05,
+      "samples_at_full_scale": 0,
+      "band_power_pct": [
+        0.03,
+        27.39,
+        37.83,
+        24.03,
+        9.62,
+        1.1,
+        0.0,
+        0.0
+      ],
+      "peak_spectral_hz": 234,
+      "rolloff_95_hz": 1687,
+      "first_last_lsb": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "onset_ms_rel_minus20": 3,
+      "last_ms_rel_minus20": 318,
+      "peak_time_ms": 29.729,
+      "events": [
+        {
+          "stato": "esistente",
+          "riferimento": "duello.gd:181,205",
+          "condizione": "_break_promise, ONE_DODGE",
+          "azione": "Secondo scarto con promessa di un solo scarto.",
+          "intenzione": "Piccolo contrattempo",
+          "suono": "Gettone che rotola in un vano rivestito.",
+          "aggancio": "Prima di slide."
+        },
+        {
+          "stato": "esistente",
+          "riferimento": "duello.gd:181,212",
+          "condizione": "_break_promise, NO_PUSH",
+          "azione": "Spinta con promessa di non spingere.",
+          "intenzione": "Piccolo contrattempo",
+          "suono": "La stessa caduta ovattata.",
+          "aggancio": "Prima di push."
+        },
+        {
+          "stato": "esistente",
+          "riferimento": "duello.gd:181,371",
+          "condizione": "_break_promise, STRIKE",
+          "azione": "Punto proprio senza avere connesso la spinta promessa.",
+          "intenzione": "Promessa mancata",
+          "suono": "Caduta smorzata, indipendente dal punteggio.",
+          "aggancio": "Prima di point. Non segnalare la perdita del punto."
+        },
+        {
+          "stato": "esistente",
+          "riferimento": "duello.gd:378",
+          "condizione": "_score, Bet.LOST",
+          "azione": "Punto del rivale con puntata aperta.",
+          "intenzione": "Perdita della posta",
+          "suono": "Gettone che scende nel vano.",
+          "aggancio": "Prima di point. Un pareggio rimborsa senza lost o coin."
+        }
+      ],
+      "runtime_role": "esistente",
+      "ffmpeg_true_peak_dbfs": -14.7,
+      "master_filename": "music-0.9s-29c84c08131e.wav",
+      "sample_rate_hz": 48000,
+      "pcm_bits": 16,
+      "runtime_voices_per_trigger": 1
+    },
+    {
+      "cue": "passo_terra_a",
+      "file": "audio/cerchio/passo_terra_a.wav",
+      "source_take": "passi_terra",
+      "sound_task_id": "audiogen_6b36bcf8d10b83d07573b0a7811ba56f",
+      "master_sha256": "af80ca362851645c040519526336fd1bb88be4cc4c26bb077a1f24e7b311347c",
+      "sha256": "689f44a359faef0e4b1373a08fff851decc9f7fb9781f0e4d5c9e1a12366311f",
+      "bytes": 8564,
+      "seam": null,
+      "edit": {
+        "in_out_ms": [
+          [
+            300,
+            371
+          ]
+        ],
+        "join_equal_power_frames": 0,
+        "bandpass_hz": [
+          200,
+          3500
+        ],
+        "speed": 0.8,
+        "fade_in_out_ms": [
+          3.2,
+          21
+        ],
+        "gain_db": 20.658608
+      },
+      "gain_db_runtime": 0,
+      "pitch_scale_runtime": 1,
+      "frames": 4260,
+      "duration_ms": 88.75,
+      "channels": 1,
+      "peak_dbfs": -25.257,
+      "true_peak_dbtp_4x": -25.249,
+      "rms_dbfs": -42.609,
+      "k_rms_50ms_max_dbfs": -39.0,
+      "dc_mean_abs_max": 9e-08,
+      "samples_at_full_scale": 0,
+      "band_power_pct": [
+        0.0,
+        0.21,
+        3.81,
+        73.88,
+        21.72,
+        0.38,
+        0.0,
+        0.0
+      ],
+      "peak_spectral_hz": 1054,
+      "rolloff_95_hz": 1886,
+      "first_last_lsb": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "onset_ms_rel_minus20": 6,
+      "last_ms_rel_minus20": 74,
+      "peak_time_ms": 18.979,
+      "events": [
+        {
+          "stato": "nuovo aggancio",
+          "riferimento": "cortile.gd:172-190,322-333 | duello.gd:223",
+          "condizione": "PLAY, WALK, Mulino",
+          "azione": "Spostamento volontario sul terreno, primo appoggio udibile.",
+          "intenzione": "Presenza leggera",
+          "suono": "Piedino sulla polvere, primo appoggio.",
+          "aggancio": "Alternare A/B una volta per ciclo completo di falcata. Escludere scatti, spostamenti subiti e reset."
+        }
+      ],
+      "runtime_role": "nuovo aggancio",
+      "ffmpeg_true_peak_dbfs": -25.2,
+      "master_filename": "music-3.1s-98267f0b753d.wav",
+      "sample_rate_hz": 48000,
+      "pcm_bits": 16,
+      "runtime_voices_per_trigger": 1
+    },
+    {
+      "cue": "passo_terra_b",
+      "file": "audio/cerchio/passo_terra_b.wav",
+      "source_take": "passi_terra",
+      "sound_task_id": "audiogen_6b36bcf8d10b83d07573b0a7811ba56f",
+      "master_sha256": "af80ca362851645c040519526336fd1bb88be4cc4c26bb077a1f24e7b311347c",
+      "sha256": "bd616e5a6c998b7d06ed838325b974a7b24d2ee48ce7a8bfb19527457a642bad",
+      "bytes": 8628,
+      "seam": null,
+      "edit": {
+        "in_out_ms": [
+          [
+            1782,
+            1858
+          ]
+        ],
+        "join_equal_power_frames": 0,
+        "bandpass_hz": [
+          220,
+          3500
+        ],
+        "speed": 0.85,
+        "fade_in_out_ms": [
+          3.4,
+          19
+        ],
+        "gain_db": 20.997202
+      },
+      "gain_db_runtime": 0,
+      "pitch_scale_runtime": 1,
+      "frames": 4292,
+      "duration_ms": 89.417,
+      "channels": 1,
+      "peak_dbfs": -26.27,
+      "true_peak_dbtp_4x": -26.263,
+      "rms_dbfs": -43.727,
+      "k_rms_50ms_max_dbfs": -39.8,
+      "dc_mean_abs_max": 1.49e-06,
+      "samples_at_full_scale": 0,
+      "band_power_pct": [
+        0.0,
+        0.15,
+        4.96,
+        63.1,
+        30.81,
+        0.99,
+        0.0,
+        0.0
+      ],
+      "peak_spectral_hz": 914,
+      "rolloff_95_hz": 2121,
+      "first_last_lsb": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "onset_ms_rel_minus20": 7,
+      "last_ms_rel_minus20": 70,
+      "peak_time_ms": 18.146,
+      "events": [
+        {
+          "stato": "nuovo aggancio",
+          "riferimento": "cortile.gd:172-190,322-333 | duello.gd:223",
+          "condizione": "PLAY, WALK, Mulino",
+          "azione": "Spostamento volontario sul terreno, appoggio seguente.",
+          "intenzione": "Variazione naturale",
+          "suono": "Secondo appoggio distinto sulla terra.",
+          "aggancio": "Alternare con A. Mai in parallelo."
+        }
+      ],
+      "runtime_role": "nuovo aggancio",
+      "ffmpeg_true_peak_dbfs": -26.3,
+      "master_filename": "music-3.1s-98267f0b753d.wav",
+      "sample_rate_hz": 48000,
+      "pcm_bits": 16,
+      "runtime_voices_per_trigger": 1
+    },
+    {
+      "cue": "passo_legno_a",
+      "file": "audio/cerchio/passo_legno_a.wav",
+      "source_take": "passi_legno",
+      "sound_task_id": "audiogen_6b36bd029fe496efd720a663b52c9c75",
+      "master_sha256": "d04ae993f4866c3cf2f744c3f74621fbf42e929a5ee2de27adf585ff4a2bb36e",
+      "sha256": "10a49cf2741aed90d645e3948f35e47e698e5fb9e5353831197129a09e396dd3",
+      "bytes": 11034,
+      "seam": null,
+      "edit": {
+        "in_out_ms": [
+          [
+            146,
+            233
+          ]
+        ],
+        "join_equal_power_frames": 0,
+        "bandpass_hz": [
+          125,
+          3300
+        ],
+        "speed": 0.76,
+        "fade_in_out_ms": [
+          3,
+          22
+        ],
+        "gain_db": 15.257346
+      },
+      "gain_db_runtime": 0,
+      "pitch_scale_runtime": 1,
+      "frames": 5495,
+      "duration_ms": 114.479,
+      "channels": 1,
+      "peak_dbfs": -24.84,
+      "true_peak_dbtp_4x": -24.799,
+      "rms_dbfs": -44.339,
+      "k_rms_50ms_max_dbfs": -39.414,
+      "dc_mean_abs_max": 3.43e-06,
+      "samples_at_full_scale": 0,
+      "band_power_pct": [
+        0.02,
+        0.23,
+        2.61,
+        61.89,
+        35.14,
+        0.11,
+        0.0,
+        0.0
+      ],
+      "peak_spectral_hz": 714,
+      "rolloff_95_hz": 2121,
+      "first_last_lsb": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "onset_ms_rel_minus20": 6,
+      "last_ms_rel_minus20": 54,
+      "peak_time_ms": 26.604,
+      "events": [
+        {
+          "stato": "nuovo aggancio",
+          "riferimento": "cortile.gd:209-219,322-333 | duello.gd:223",
+          "condizione": "PLAY, WALK, Porto",
+          "azione": "Spostamento volontario sulle assi, primo appoggio udibile.",
+          "intenzione": "Peso sul pontile",
+          "suono": "Tocco ovattato sul legno.",
+          "aggancio": "Alternare A/B come al Mulino, solo quando harbor è vero."
+        }
+      ],
+      "runtime_role": "nuovo aggancio",
+      "ffmpeg_true_peak_dbfs": -24.8,
+      "master_filename": "music-3.1s-eb86f6315305.wav",
+      "sample_rate_hz": 48000,
+      "pcm_bits": 16,
+      "runtime_voices_per_trigger": 1
+    },
+    {
+      "cue": "passo_legno_b",
+      "file": "audio/cerchio/passo_legno_b.wav",
+      "source_take": "passi_legno",
+      "sound_task_id": "audiogen_6b36bd029fe496efd720a663b52c9c75",
+      "master_sha256": "d04ae993f4866c3cf2f744c3f74621fbf42e929a5ee2de27adf585ff4a2bb36e",
+      "sha256": "d9043fbf1ac0687eeea8a82f8b2ac6c77f4931685b1838b0d1f4690c0d0f4b6f",
+      "bytes": 9884,
+      "seam": null,
+      "edit": {
+        "in_out_ms": [
+          [
+            1750,
+            1832
+          ]
+        ],
+        "join_equal_power_frames": 0,
+        "bandpass_hz": [
+          128,
+          3400
+        ],
+        "speed": 0.8,
+        "fade_in_out_ms": [
+          2.4,
+          20
+        ],
+        "gain_db": 12.095888
+      },
+      "gain_db_runtime": 0,
+      "pitch_scale_runtime": 1,
+      "frames": 4920,
+      "duration_ms": 102.5,
+      "channels": 1,
+      "peak_dbfs": -24.099,
+      "true_peak_dbtp_4x": -24.099,
+      "rms_dbfs": -45.897,
+      "k_rms_50ms_max_dbfs": -41.004,
+      "dc_mean_abs_max": 1.14e-06,
+      "samples_at_full_scale": 0,
+      "band_power_pct": [
+        0.01,
+        1.79,
+        2.81,
+        37.6,
+        57.42,
+        0.37,
+        0.0,
+        0.0
+      ],
+      "peak_spectral_hz": 1675,
+      "rolloff_95_hz": 2179,
+      "first_last_lsb": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "onset_ms_rel_minus20": 11,
+      "last_ms_rel_minus20": 41,
+      "peak_time_ms": 15.5,
+      "events": [
+        {
+          "stato": "nuovo aggancio",
+          "riferimento": "cortile.gd:209-219,322-333 | duello.gd:223",
+          "condizione": "PLAY, WALK, Porto",
+          "azione": "Spostamento volontario sulle assi, appoggio seguente.",
+          "intenzione": "Variazione naturale",
+          "suono": "Secondo tocco sulle assi.",
+          "aggancio": "Alternare con A. Mai in parallelo."
+        }
+      ],
+      "runtime_role": "nuovo aggancio",
+      "ffmpeg_true_peak_dbfs": -24.1,
+      "master_filename": "music-3.1s-eb86f6315305.wav",
+      "sample_rate_hz": 48000,
+      "pcm_bits": 16,
+      "runtime_voices_per_trigger": 1
+    },
+    {
+      "cue": "rivincita",
+      "file": "audio/cerchio/rivincita.wav",
+      "source_take": "rivincita",
+      "sound_task_id": "audiogen_6b36bd0cca678dd0e3533a54ceb3eb34",
+      "master_sha256": "c958c56dc59aa807c313f0e5dad0e8d3f0331c8eec4cf931826dd417c291ab8f",
+      "sha256": "16de2963c160ff8654812fae10cd958a2fc9d3fba9ea60ce38e69aee7e03ddfd",
+      "bytes": 19666,
+      "seam": null,
+      "edit": {
+        "in_out_ms": [
+          [
+            150,
+            336
+          ]
+        ],
+        "join_equal_power_frames": 0,
+        "bandpass_hz": [
+          160,
+          4900
+        ],
+        "speed": 0.91,
+        "fade_in_out_ms": [
+          2.6,
+          27
+        ],
+        "gain_db": -2.818812
+      },
+      "gain_db_runtime": 0,
+      "pitch_scale_runtime": 1,
+      "frames": 9811,
+      "duration_ms": 204.396,
+      "channels": 1,
+      "peak_dbfs": -13.626,
+      "true_peak_dbtp_4x": -13.5,
+      "rms_dbfs": -35.701,
+      "k_rms_50ms_max_dbfs": -27.478,
+      "dc_mean_abs_max": 1.2e-07,
+      "samples_at_full_scale": 0,
+      "band_power_pct": [
+        0.0,
+        0.05,
+        1.9,
+        31.03,
+        37.37,
+        29.55,
+        0.1,
+        0.0
+      ],
+      "peak_spectral_hz": 949,
+      "rolloff_95_hz": 4101,
+      "first_last_lsb": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "onset_ms_rel_minus20": 10,
+      "last_ms_rel_minus20": 119,
+      "peak_time_ms": 111.229,
+      "events": [
+        {
+          "stato": "nuovo aggancio",
+          "riferimento": "cortile.gd:142-152 | duello.gd:66-78",
+          "condizione": "END → next_match → READY",
+          "azione": "Rivincita accettata, nuova sfida o nuova giornata dopo Faro.",
+          "intenzione": "Nuovo inizio",
+          "suono": "Pagina del segnapunti voltata con un colpo di carta.",
+          "aggancio": "Solo dopo transizione riuscita da END. Non per R in partita, scelta 1–4 o reset automatico del punto."
+        }
+      ],
+      "runtime_role": "nuovo aggancio",
+      "ffmpeg_true_peak_dbfs": -13.5,
+      "master_filename": "music-0.9s-60fd64301792.wav",
+      "sample_rate_hz": 48000,
+      "pcm_bits": 16,
+      "runtime_voices_per_trigger": 1
+    },
+    {
+      "cue": "scelta",
+      "file": "audio/cerchio/scelta.wav",
+      "source_take": "scelta_b",
+      "sound_task_id": "audiogen_6b36bdcc0b028f4627f508fb96e3a25a",
+      "master_sha256": "61097c2d79463f6f40db93926d0fa600401f126bacd356c0cd137e4fdc4f2983",
+      "sha256": "6f861815720972381fa2f0dc601c45e7100c4eb7dcbf7a0050138e9a7fc9aa11",
+      "bytes": 12812,
+      "seam": null,
+      "edit": {
+        "in_out_ms": [
+          [
+            219,
+            352
+          ]
+        ],
+        "join_equal_power_frames": 0,
+        "bandpass_hz": [
+          130,
+          4000
+        ],
+        "speed": 1,
+        "fade_in_out_ms": [
+          2.1,
+          24
+        ],
+        "gain_db": -2.134031
+      },
+      "gain_db_runtime": 0,
+      "pitch_scale_runtime": 1,
+      "frames": 6384,
+      "duration_ms": 133.0,
+      "channels": 1,
+      "peak_dbfs": -16.5,
+      "true_peak_dbtp_4x": -16.5,
+      "rms_dbfs": -36.774,
+      "k_rms_50ms_max_dbfs": -33.718,
+      "dc_mean_abs_max": 2.2e-07,
+      "samples_at_full_scale": 0,
+      "band_power_pct": [
+        0.0,
+        0.08,
+        45.49,
+        38.43,
+        10.06,
+        5.94,
+        0.01,
+        0.0
+      ],
+      "peak_spectral_hz": 375,
+      "rolloff_95_hz": 3281,
+      "first_last_lsb": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "onset_ms_rel_minus20": 7,
+      "last_ms_rel_minus20": 87,
+      "peak_time_ms": 14.896,
+      "events": [
+        {
+          "stato": "nuovo aggancio",
+          "riferimento": "cortile.gd:132-138 | albo.gd:47-49",
+          "condizione": "READY, Q o E",
+          "azione": "Cambio effettivo di promessa o stile.",
+          "intenzione": "Controllo discreto",
+          "suono": "Cursore con un piccolo scatto smorzato.",
+          "aggancio": "Solo se il valore cambia. Nessun suono per stile bloccato o durante la pausa."
+        }
+      ],
+      "runtime_role": "nuovo aggancio",
+      "ffmpeg_true_peak_dbfs": -16.5,
+      "master_filename": "music-0.7s-8e2f9a0ce25a.wav",
+      "sample_rate_hz": 48000,
+      "pcm_bits": 16,
+      "runtime_voices_per_trigger": 1
+    },
+    {
+      "cue": "fondo_mulino",
+      "file": "audio/cerchio/fondo_mulino.wav",
+      "source_take": "mulino_b",
+      "sound_task_id": "audiogen_6b36bdd304ac53051becb2ab0bd552e0",
+      "master_sha256": "f1bb9d5299406e57230df41b41b643d8dbec3f8a4f78eca85fff21cb7606ca07",
+      "sha256": "c83b571c777159e7e57cb2a7b647f6a70fd4e81ee61f05920cb1b1b530185d39",
+      "bytes": 2112044,
+      "seam": {
+        "mode": "forward",
+        "loop_begin": 0,
+        "loop_end_exclusive": 528000,
+        "same_source_crossfade_ms": 1000,
+        "rotate_left_frames": 6771,
+        "crossfade_start_frame": 473229,
+        "crossfade_end_exclusive": 521229
+      },
+      "edit": {
+        "in_out_ms": [
+          [
+            250,
+            12250
+          ]
+        ],
+        "bandpass_hz": [
+          130,
+          2200
+        ],
+        "speed": 1,
+        "width_scale": 0.65,
+        "ride_max_attenuation_db": 4.112,
+        "gain_db": 20.827344
+      },
+      "gain_db_runtime": 0,
+      "pitch_scale_runtime": 1,
+      "frames": 528000,
+      "duration_ms": 11000.0,
+      "channels": 2,
+      "peak_dbfs": -31.649,
+      "true_peak_dbtp_4x": -31.649,
+      "rms_dbfs": -46.5,
+      "k_rms_50ms_max_dbfs": -37.488,
+      "dc_mean_abs_max": 1e-08,
+      "samples_at_full_scale": 0,
+      "band_power_pct": [
+        0.0,
+        2.14,
+        11.09,
+        45.11,
+        41.38,
+        0.27,
+        0.0,
+        0.0
+      ],
+      "peak_spectral_hz": 1277,
+      "rolloff_95_hz": 2167,
+      "first_last_lsb": [
+        [
+          24,
+          12
+        ],
+        [
+          23,
+          11
+        ]
+      ],
+      "lr_correlation": 0.658,
+      "mono_fold_delta_db": -0.822,
+      "seam_max_delta_lsb": 1,
+      "seam_delta_dbfs": -90.309,
+      "seam_max_slope_change_lsb": 6,
+      "neighbour_delta_p95_lsb": 48.0,
+      "seam_level_delta_100ms_db": -0.014,
+      "max_1s_rms_dbfs": -46.11,
+      "events": [
+        {
+          "stato": "nuovo aggancio",
+          "riferimento": "cortile.gd:204-245 | duello.gd:25-26",
+          "condizione": "harbor falso",
+          "azione": "Piazza del Mulino o relativo allenamento.",
+          "intenzione": "Calma rurale",
+          "suono": "Fruscio diffuso di spighe al vento.",
+          "aggancio": "Un solo fondo continuo, loop in avanti da 0 a 528000 frame esclusi. Non riavviare a ogni punto."
+        }
+      ],
+      "runtime_role": "nuovo aggancio",
+      "ffmpeg_true_peak_dbfs": -31.6,
+      "master_filename": "music-16s-f4cd1e6c808d.wav",
+      "sample_rate_hz": 48000,
+      "pcm_bits": 16,
+      "runtime_voices_per_trigger": 1
+    },
+    {
+      "cue": "fondo_porto",
+      "file": "audio/cerchio/fondo_porto.wav",
+      "source_take": "porto_b",
+      "sound_task_id": "audiogen_6b36bddb9b68b019442134dfe97f5977",
+      "master_sha256": "d9a2dd9885fc8958bd18af4503cb4fd5e0e0619d76b8322bb9e2ba134f9a9421",
+      "sha256": "7057bd626b8c19a689e3a5a9aa5b7d572d3ce0fdfa90c7b49e2d5fdb34d52dd6",
+      "bytes": 2688044,
+      "seam": {
+        "mode": "forward",
+        "loop_begin": 0,
+        "loop_end_exclusive": 672000,
+        "same_source_crossfade_ms": 1000,
+        "rotate_left_frames": 10106,
+        "crossfade_start_frame": 613894,
+        "crossfade_end_exclusive": 661894
+      },
+      "edit": {
+        "in_out_ms": [
+          [
+            500,
+            15500
+          ]
+        ],
+        "bandpass_hz": [
+          130,
+          3200
+        ],
+        "speed": 1,
+        "width_scale": 0.68,
+        "ride_max_attenuation_db": 6.945,
+        "gain_db": 16.740816
+      },
+      "gain_db_runtime": 0,
+      "pitch_scale_runtime": 1,
+      "frames": 672000,
+      "duration_ms": 14000.0,
+      "channels": 2,
+      "peak_dbfs": -28.668,
+      "true_peak_dbtp_4x": -28.661,
+      "rms_dbfs": -44.5,
+      "k_rms_50ms_max_dbfs": -36.409,
+      "dc_mean_abs_max": 1e-08,
+      "samples_at_full_scale": 0,
+      "band_power_pct": [
+        0.02,
+        11.33,
+        59.23,
+        26.07,
+        3.3,
+        0.05,
+        0.0,
+        0.0
+      ],
+      "peak_spectral_hz": 222,
+      "rolloff_95_hz": 1136,
+      "first_last_lsb": [
+        [
+          48,
+          115
+        ],
+        [
+          48,
+          116
+        ]
+      ],
+      "lr_correlation": 0.678,
+      "mono_fold_delta_db": -0.923,
+      "seam_max_delta_lsb": 1,
+      "seam_delta_dbfs": -90.309,
+      "seam_max_slope_change_lsb": 2,
+      "neighbour_delta_p95_lsb": 31.0,
+      "seam_level_delta_100ms_db": -0.109,
+      "max_1s_rms_dbfs": -43.638,
+      "events": [
+        {
+          "stato": "nuovo aggancio",
+          "riferimento": "cortile.gd:208-219 | duello.gd:25-26",
+          "condizione": "harbor vero",
+          "azione": "Assi sull’acqua del Porto.",
+          "intenzione": "Cambio di luogo",
+          "suono": "Acqua quieta sotto il pontile.",
+          "aggancio": "Un solo fondo continuo, loop in avanti da 0 a 672000 frame esclusi. Non riavviare a ogni punto."
+        }
+      ],
+      "runtime_role": "nuovo aggancio",
+      "ffmpeg_true_peak_dbfs": -28.7,
+      "master_filename": "music-16s-93202a580b02.wav",
+      "sample_rate_hz": 48000,
+      "pcm_bits": 16,
+      "runtime_voices_per_trigger": 1
+    }
+  ]
+}

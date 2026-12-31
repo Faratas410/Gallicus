@@ -25,6 +25,16 @@ const TIPS := ["Attiralo al bordo, scarta al segnale!", "Scarta di lato, spingi 
 var particles := []
 var shake := 0.0
 var sounds := {}
+signal audio_started(kind: String)
+const SOUND_KEYS := ["push","slide","smash","block","scratch","rush","lock","point","feint","cheer","breath","sing","coin","lost","fondo_mulino","fondo_porto","passo_terra_a","passo_terra_b","passo_legno_a","passo_legno_b","scelta","rivincita"]
+var voices := {}
+var ambience := {}
+var ambience_gain := {"fondo_mulino":0.0,"fondo_porto":0.0}
+var ambience_target := ""
+var step_distance := 0.0
+var step_time := 0.0
+var step_next := false
+var choice_last := -1.0
 var muted := false
 var pad := false
 var font := SystemFont.new()
@@ -99,43 +109,91 @@ func _ready() -> void:
 	add_child(floor_art)
 	floor_art.draw.connect(_yard)
 	game.effect.connect(_effect)
-	for item in [["push",240,75,0.12,0.4],["slide",400,95,0.16,0.8],["smash",148,43,0.21,0.33],["block",370,175,0.09,0.22],["scratch",120,65,0.23,0.75],["rush",180,65,0.2,0.5],["lock",810,525,0.12,0.03],["point",540,675,0.36,0.02]]:
-		sounds[item[0]] = _tone(item[1],item[2],item[3],item[4])
-	sounds.feint = _tone(295,125,0.12,0.25)
-	sounds.cheer = _tone(290,470,0.85,0.46,true)
-	sounds.breath = _tone(130,320,0.31,0.6)
-	sounds.sing = _tone(460,740,0.49,0.025,true)
-	sounds.coin = _tone(1320,1760,0.25,0.0)
-	sounds.lost = _tone(385,78,0.34,0.06)
+	for kind: String in SOUND_KEYS:
+		var stream := load("res://audio/cerchio/"+kind+".wav") as AudioStreamWAV
+		if stream == null:
+			push_error("Missing original Sound cue: "+kind)
+			continue
+		if kind.begins_with("fondo_"):
+			stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			stream.loop_begin = 0
+			stream.loop_end = 528000 if kind=="fondo_mulino" else 672000
+		else:
+			stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
+		sounds[kind] = stream
+	for kind in ["fondo_mulino","fondo_porto"]:
+		if sounds.has(kind):
+			var player := AudioStreamPlayer.new()
+			player.stream = sounds[kind]
+			player.volume_db = -80.0
+			add_child(player)
+			ambience[kind] = player
+	_update_ambience(0.0)
 
-func _tone(a: float,b: float,length: float,noise: float, crow := false) -> AudioStreamWAV:
-	var stream := AudioStreamWAV.new()
-	stream.format = AudioStreamWAV.FORMAT_16_BITS
-	stream.mix_rate = 22050
-	var frames := int(length * stream.mix_rate)
-	var data := PackedByteArray()
-	data.resize(frames * 2)
-	var angle := 0.0
-	for i in frames:
-		var t := float(i) / frames
-		var hz := lerpf(a,b,t)
-		if crow:
-			hz = (460.0 if t < 0.16 else (640.0 if t < 0.34 else (510.0 if t < 0.48 else 815.0-195*t))) + sin(96*t)*18
-		angle += TAU * hz / stream.mix_rate
-		var wave := lerpf(sin(angle) + 0.23*sin(2.0*angle),randf_range(-1,1),noise)
-		if crow:
-			wave = (wave + 0.35*sin(3*angle)) * (0.25+0.75*absf(sin(t*PI*6))) if t < 0.48 else wave*1.35
-		data.encode_s16(i*2, int(11800 * wave * minf(t * 40,1.0) * (1.0-t)))
-	stream.data = data
-	return stream
+func _reset_steps() -> void:
+	step_distance = 0.0
+	step_time = 0.0
+	step_next = false
+
+func _apply_audio_state() -> void:
+	for player in voices.values():
+		if is_instance_valid(player):
+			if muted:
+				player.stop()
+				player.queue_free()
+			else:
+				player.stream_paused = paused
+	if muted:
+		voices.clear()
+		_reset_steps()
+	for kind in ambience:
+		var player: AudioStreamPlayer = ambience[kind]
+		player.stream_paused = paused
+		player.volume_db = -80.0 if muted else linear_to_db(maxf(0.0001,ambience_gain[kind]))
+
+func _update_ambience(dt: float) -> void:
+	var target := "fondo_porto" if game.harbor else "fondo_mulino"
+	if target != ambience_target:
+		ambience_target = target
+		if ambience.has(target) and not ambience[target].playing:
+			ambience[target].play()
+			audio_started.emit(target)
+	for kind in ambience:
+		var player: AudioStreamPlayer = ambience[kind]
+		var goal := 1.0 if kind == target else 0.0
+		ambience_gain[kind] = move_toward(float(ambience_gain[kind]),goal,dt/0.2)
+		player.volume_db = -80.0 if muted else linear_to_db(maxf(0.0001,ambience_gain[kind]))
+		if kind != target and ambience_gain[kind] <= 0.0 and player.playing:
+			player.stop()
+
+func _choice_audio() -> void:
+	if clock-choice_last >= 0.1:
+		choice_last = clock
+		_play("scelta",1,0)
+
+func _walk_audio(dt: float, dir: Vector2, before: Vector2, was_walk: bool) -> void:
+	if muted or not was_walk or game.phase!=Rules.Phase.PLAY or game.move!=Rules.Move.WALK or dir.is_zero_approx() or game.impulse.length_squared()>1.0:
+		_reset_steps()
+		return
+	var distance: float = (game.player-before).dot(dir.normalized())
+	if distance <= 0.0 or distance > Rules.RUN*dt+0.1:
+		_reset_steps()
+		return
+	step_distance += distance
+	step_time += dt
+	if step_distance >= 50.0 and step_time >= 0.242:
+		step_distance = 0.0
+		step_time = 0.0
+		if voices.has("lock") and is_instance_valid(voices["lock"]) and voices["lock"].playing:
+			return
+		_play(("passo_legno_" if game.harbor else "passo_terra_")+("b" if step_next else "a"),1,0)
+		step_next = not step_next
 
 func _effect(kind: String, at: Vector2, direction: Vector2) -> void:
 	if kind in ["sing","smash","point"]:
 		cheer_until = clock + (1.45 if kind=="point" else 0.58)
 	if kind=="point":
-		if not muted:
-			for pitch in [0.56,0.72,0.91]:
-				_play("cheer",pitch,-14)
+		_play("cheer",1,0)
 	if kind == "sing":
 		song_flash = 0.48
 	if kind == "coin" and game.bet == Rules.Bet.OPEN:
@@ -151,17 +209,33 @@ func _effect(kind: String, at: Vector2, direction: Vector2) -> void:
 		particles.append([screen(at),v * (1 if burst else -0.5),randf_range(0.17,0.43),burst])
 
 func _play(kind: String, pitch: float, volume: float) -> void:
+	if muted or paused or not sounds.has(kind): return
+	if kind=="lock":
+		for key in ["passo_terra_a","passo_terra_b","passo_legno_a","passo_legno_b"]:
+			if voices.has(key) and is_instance_valid(voices[key]):
+				voices[key].stop()
+				voices[key].queue_free()
+				voices.erase(key)
+	# One voice per named source; a new genuine event replaces that source only.
+	if voices.has(kind) and is_instance_valid(voices[kind]):
+		voices[kind].stop()
+		voices[kind].queue_free()
 	var sound := AudioStreamPlayer.new()
 	sound.stream = sounds[kind]
 	sound.pitch_scale = pitch
 	sound.volume_db = volume
 	add_child(sound)
-	sound.finished.connect(sound.queue_free)
+	voices[kind] = sound
+	sound.finished.connect(func():
+		if voices.get(kind)==sound: voices.erase(kind)
+		sound.queue_free())
 	sound.play()
+	audio_started.emit(kind)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and game.phase == Rules.Phase.PLAY:
 		paused = true
+		_apply_audio_state()
 		pending_dodge = false
 		pending_push = false
 		pending_crow = false
@@ -178,11 +252,14 @@ func _input(e: InputEvent) -> void:
 		return
 	if key == KEY_M:
 		muted = not muted
+		_apply_audio_state()
+		return
 	if key == KEY_N:
 		calm = not calm
 		return
 	if key == KEY_ESCAPE or key == KEY_P:
 		paused = not paused
+		_apply_audio_state()
 		pending_dodge = false
 		pending_push = false
 		pending_crow = false
@@ -192,14 +269,18 @@ func _input(e: InputEvent) -> void:
 	if game.phase==Rules.Phase.READY:
 		if key==KEY_Q:
 			game.promise = (game.promise+1)%Rules.TERMS.size()
+			_choice_audio()
 			return
 		if key==KEY_E and not game.practice:
+			var old_style: int = game.book.style
 			game.book.cycle()
+			if old_style != game.book.style: _choice_audio()
 			return
 	if key == KEY_F:
 		game.buy_stride()
 		return
 	if key in [KEY_R,KEY_1,KEY_2,KEY_3,KEY_4] or (game.phase == Rules.Phase.END and key in [KEY_ENTER,KEY_SPACE,KEY_J]):
+		var next_from_end: bool = game.phase==Rules.Phase.END and key in [KEY_R,KEY_ENTER,KEY_SPACE,KEY_J]
 		match key:
 			KEY_1,KEY_2: game.start_day(key==KEY_2)
 			KEY_4:
@@ -210,6 +291,9 @@ func _input(e: InputEvent) -> void:
 				else: game.restart()
 			_: game.next_match()
 		floor_art.queue_redraw()
+		_reset_steps()
+		_update_ambience(0.0)
+		if next_from_end and game.phase==Rules.Phase.READY: _play("rivincita",1,0)
 		cheer_until = 0
 		particles.clear()
 		shake = 0
@@ -243,7 +327,11 @@ func _physics_process(dt: float) -> void:
 	moving = not dir.is_zero_approx()
 	song_flash = maxf(0.0,song_flash-dt)
 	toss_time = maxf(0.0,toss_time-dt)
+	var before: Vector2 = game.player
+	var was_walk: bool = game.phase==Rules.Phase.PLAY and game.move==Rules.Move.WALK and game.impulse.length_squared()<=1.0
 	game.step(dt,dir,pending_push,pending_dodge,pending_crow)
+	_walk_audio(dt,dir,before,was_walk)
+	_update_ambience(dt)
 	pending_push = false
 	pending_dodge = false
 	pending_crow = false

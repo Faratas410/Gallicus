@@ -36,6 +36,9 @@ var calm := false # Session only, never saved.
 const ART_ME = preload("res://art/player.png")
 const ART_BRUNO = preload("res://art/bruno.png")
 const ART_MILL = preload("res://art/mulino.png")
+const Roster = preload("res://roster.gd")
+var roster := {} # Stage int -> validated art; missing means procedural.
+var porto: Texture2D = null
 # Exact order of authored poses, no interpolated motion.
 enum Pose { IDLE, RUN_A, RUN_B, WINDUP, CHARGE, DODGE, RECOIL, SING, WIN }
 # Screen px per source px, one value per character.
@@ -85,6 +88,9 @@ const BRUNO_FEET := [
 
 func _ready() -> void:
 	game.book.load_from(album_path)
+	var art: Dictionary = Roster.load_all()
+	roster = art.rivals
+	porto = art.porto
 	font.font_names = PackedStringArray(["Segoe UI", "Arial"])
 	font.font_weight = 800
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -260,8 +266,9 @@ func _yard() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 923
 	d.draw_rect(Rect2(-4,-4,1288,728),Color("205064") if game.harbor else Color("b26b43"))
-	if not game.harbor:
-		d.draw_texture_rect(ART_MILL,Rect2(-4,-4,1288,728),false)
+	var plate: Texture2D = porto if game.harbor else ART_MILL
+	if plate != null:
+		d.draw_texture_rect(plate,Rect2(-4,-4,1288,728),false)
 		d.draw_set_transform(C,0,S)
 		d.draw_circle(Vector2.ZERO,Rules.RADIUS,Color("fff1cb"),false,7,true)
 		d.draw_circle(Vector2.ZERO,Rules.RADIUS+9,Color("fff1cb",0.52),false,2,true)
@@ -375,6 +382,12 @@ func _sprite(me: bool, pos: Vector2, side: float, pose: int) -> void:
 	var foot: Vector2 = ME_FEET[pose] if me else BRUNO_FEET[pose]
 	var px: float = ME_PX if me else BRUNO_PX
 	var tex: Texture2D = ART_ME if me else ART_BRUNO
+	if not me and game.stage!=Rules.Rival.BRUNO:
+		var entry: Dictionary = roster[int(game.stage)]
+		src = entry.rects[pose]
+		foot = entry.feet[pose]
+		px = entry.px
+		tex = entry.tex
 	var breath := 1.0
 	if pose==Pose.IDLE and not calm:
 		breath += sin(clock*4.5+(0.0 if me else 1.6))*0.012
@@ -431,9 +444,12 @@ func bird(me: bool) -> void:
 	if opening:
 		oval(pos,Vector2(45,16),Color(BLUE,0.5))
 		draw_arc(pos,37,-PI/2,-PI/2+TAU*minf(1,game.ai_time/0.52),36,PAPER,4,true)
-	if me or game.stage==Rules.Rival.BRUNO:
+	if me or game.stage==Rules.Rival.BRUNO or roster.has(int(game.stage)):
+		var lift := 14.0 if me else 26.0
+		if not me and game.stage!=Rules.Rival.BRUNO:
+			lift = roster[int(game.stage)].lift
 		_sprite(me,pos,side,_pose(me,singing))
-		_bird_cues(me,pos,14.0 if me else 26.0,side,scale_b,winding,opening,boss)
+		_bird_cues(me,pos,lift,side,scale_b,winding,opening,boss)
 		return
 	draw_set_transform(pos,0,Vector2(side*scale_b,scale_b))
 	for i in [-1,1]:
@@ -703,7 +719,7 @@ func _ready_hints() -> void:
 
 func _draw() -> void:
 	position = Vector2.ZERO if calm else Vector2(sin(clock*117),cos(clock*137))*shake*31
-	if game.harbor:
+	if game.harbor and porto==null:
 		_crowd()
 	if game.ai in [Rules.Ai.AIM, Rules.Ai.FEINT, Rules.Ai.REAIM, Rules.Ai.LOCK] and game.phase == Rules.Phase.PLAY:
 		var locked: bool = game.ai == Rules.Ai.LOCK

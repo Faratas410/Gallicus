@@ -32,11 +32,62 @@ var cheer_until := 0.0
 const Book = preload("res://albo.gd")
 var album_path := "user://mulino.cfg"
 var floor_art: Node2D
+var calm := false # Session only, never saved.
+const ART_ME = preload("res://art/player.png")
+const ART_BRUNO = preload("res://art/bruno.png")
+const ART_MILL = preload("res://art/mulino.png")
+# Exact order of authored poses, no interpolated motion.
+enum Pose { IDLE, RUN_A, RUN_B, WINDUP, CHARGE, DODGE, RECOIL, SING, WIN }
+# Screen px per source px, one value per character.
+const ME_PX := 0.30
+const BRUNO_PX := 0.37
+# Measured original atlas regions and planted foot pivots, absolute sheet pixels.
+const ME_RECTS := [
+	Rect2(28,35,355,351),
+	Rect2(443,68,375,317),
+	Rect2(865,60,359,325),
+	Rect2(30,479,350,298),
+	Rect2(429,510,416,269),
+	Rect2(865,452,327,327),
+	Rect2(33,856,330,355),
+	Rect2(429,851,321,360),
+	Rect2(845,846,375,367)]
+const ME_FEET := [
+	Vector2(228,380),
+	Vector2(646,379),
+	Vector2(995,379),
+	Vector2(202,771),
+	Vector2(593,773),
+	Vector2(1087,773),
+	Vector2(224,1205),
+	Vector2(624,1205),
+	Vector2(1046,1207)]
+const BRUNO_RECTS := [
+	Rect2(26,30,352,361),
+	Rect2(435,68,388,321),
+	Rect2(850,67,382,319),
+	Rect2(14,468,372,314),
+	Rect2(418,496,415,283),
+	Rect2(842,456,381,326),
+	Rect2(27,847,355,376),
+	Rect2(424,853,367,370),
+	Rect2(844,847,387,376)]
+const BRUNO_FEET := [
+	Vector2(239,385),
+	Vector2(689,383),
+	Vector2(1116,380),
+	Vector2(200,776),
+	Vector2(583,773),
+	Vector2(1085,776),
+	Vector2(229,1217),
+	Vector2(630,1217),
+	Vector2(1046,1217)]
 
 func _ready() -> void:
 	game.book.load_from(album_path)
 	font.font_names = PackedStringArray(["Segoe UI", "Arial"])
 	font.font_weight = 800
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	floor_art = Node2D.new()
 	floor_art.z_index = -1
 	add_child(floor_art)
@@ -121,6 +172,9 @@ func _input(e: InputEvent) -> void:
 		return
 	if key == KEY_M:
 		muted = not muted
+	if key == KEY_N:
+		calm = not calm
+		return
 	if key == KEY_ESCAPE or key == KEY_P:
 		paused = not paused
 		pending_dodge = false
@@ -206,6 +260,16 @@ func _yard() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 923
 	d.draw_rect(Rect2(-4,-4,1288,728),Color("205064") if game.harbor else Color("b26b43"))
+	if not game.harbor:
+		d.draw_texture_rect(ART_MILL,Rect2(-4,-4,1288,728),false)
+		d.draw_set_transform(C,0,S)
+		d.draw_circle(Vector2.ZERO,Rules.RADIUS,Color("fff1cb"),false,7,true)
+		d.draw_circle(Vector2.ZERO,Rules.RADIUS+9,Color("fff1cb",0.52),false,2,true)
+		d.draw_circle(Vector2.ZERO,68,Color("ffedc2",0.38),false,4,true)
+		for side in [-1,1]:
+			d.draw_line(Vector2(side*130,-48),Vector2(side*130,48),Color("fff1cb",0.58),5)
+		d.draw_set_transform(Vector2.ZERO)
+		return
 	if game.harbor:
 		for i in 145:
 			var p := Vector2(rng.randf_range(0,1280),rng.randf_range(56,655))
@@ -283,6 +347,44 @@ func oval(p: Vector2, radius: Vector2, color: Color, tilt := 0.0, border := 0.0)
 func text_at(s: String, x: float,y: float,px: int, color: Color=PAPER) -> void:
 	draw_string(font,Vector2(x-500,y),s,HORIZONTAL_ALIGNMENT_CENTER,1000,px,color)
 
+func _pose(me: bool, singing: bool) -> int:
+	if game.phase in [Rules.Phase.POINT,Rules.Phase.END]:
+		if game.winner==(0 if me else 1): return Pose.WIN
+		if game.winner==(1 if me else 0): return Pose.RECOIL
+		return Pose.IDLE
+	if singing: return Pose.SING
+	if game.phase!=Rules.Phase.PLAY: return Pose.IDLE
+	var running := false
+	if me:
+		if game.move==Rules.Move.PUSH: return Pose.CHARGE
+		if game.move==Rules.Move.RECOVER: return Pose.IDLE
+		if game.move==Rules.Move.DODGE: return Pose.DODGE
+		if game.move==Rules.Move.STUN: return Pose.RECOIL
+		running = moving
+	else:
+		if game.ai in [Rules.Ai.AIM,Rules.Ai.LOCK,Rules.Ai.FEINT,Rules.Ai.REAIM]: return Pose.WINDUP
+		if game.ai==Rules.Ai.CHARGE: return Pose.CHARGE
+		if game.ai==Rules.Ai.BRAKE: return Pose.IDLE
+		if game.ai==Rules.Ai.HIT: return Pose.RECOIL
+		running = game.ai in [Rules.Ai.SEEK,Rules.Ai.RETREAT]
+	if not running: return Pose.IDLE
+	return Pose.RUN_B if not calm and int(clock*9.0)%2==1 else Pose.RUN_A
+
+func _sprite(me: bool, pos: Vector2, side: float, pose: int) -> void:
+	var src: Rect2 = ME_RECTS[pose] if me else BRUNO_RECTS[pose]
+	var foot: Vector2 = ME_FEET[pose] if me else BRUNO_FEET[pose]
+	var px: float = ME_PX if me else BRUNO_PX
+	var tex: Texture2D = ART_ME if me else ART_BRUNO
+	var breath := 1.0
+	if pose==Pose.IDLE and not calm:
+		breath += sin(clock*4.5+(0.0 if me else 1.6))*0.012
+	# Mirror and breathing both pivot on the planted foot.
+	draw_set_transform(pos,0,Vector2(side,breath))
+	draw_texture_rect_region(tex,Rect2((src.position-foot)*px,src.size*px),src,Color.WHITE,false,true)
+	draw_set_transform(Vector2.ZERO)
+	draw_circle(pos,4,INK)
+	draw_circle(pos,2,PAPER)
+
 func bird(me: bool) -> void:
 	var pos: Vector2 = screen(game.player if me else game.rival)
 	var dir: Vector2 = game.facing if me else game.aim
@@ -314,19 +416,25 @@ func bird(me: bool) -> void:
 		white = Color("695091")
 		dark = Color("44345f")
 	var opening: bool = not me and game.exposed and game.phase==Rules.Phase.PLAY
-	var ready: bool = game.phase==Rules.Phase.READY
 	var winding: bool = not me and game.ai in [Rules.Ai.AIM,Rules.Ai.FEINT,Rules.Ai.REAIM,Rules.Ai.LOCK]
 	var attacking: bool = (me and game.move==Rules.Move.PUSH) or (not me and game.ai==Rules.Ai.CHARGE)
 	var hurt: bool = (me and game.move==Rules.Move.STUN) or (not me and game.ai==Rules.Ai.HIT)
-	var bob := sin(clock*4.5 + (0 if me else 1.6))*2.0
+	var bob := 0.0 if calm else sin(clock*4.5 + (0.0 if me else 1.6))*2.0
 	var stride := 0.0
-	if game.phase==Rules.Phase.PLAY and ((me and moving and not singing) or (not me and game.ai in [Rules.Ai.SEEK,Rules.Ai.RETREAT]) or attacking):
+	if not calm and game.phase==Rules.Phase.PLAY and ((me and moving and not singing) or (not me and game.ai in [Rules.Ai.SEEK,Rules.Ai.RETREAT]) or attacking):
 		stride = sin(clock*26)*8.0
 		bob -= absf(stride)*0.5
 	oval(pos+Vector2(5,2),Vector2(42,14),Color("51292b",0.32))
 	draw_line(pos+Vector2(-21,6),pos+Vector2(21,6),tint,5)
 	draw_circle(pos,4,INK)
 	draw_circle(pos,2,PAPER)
+	if opening:
+		oval(pos,Vector2(45,16),Color(BLUE,0.5))
+		draw_arc(pos,37,-PI/2,-PI/2+TAU*minf(1,game.ai_time/0.52),36,PAPER,4,true)
+	if me or game.stage==Rules.Rival.BRUNO:
+		_sprite(me,pos,side,_pose(me,singing))
+		_bird_cues(me,pos,14.0 if me else 26.0,side,scale_b,winding,opening,boss)
+		return
 	draw_set_transform(pos,0,Vector2(side*scale_b,scale_b))
 	for i in [-1,1]:
 		var foot := Vector2(i*(12+stride),-2-absf(maxf(0,i*stride)))
@@ -337,9 +445,6 @@ func bird(me: bool) -> void:
 	var lean := 0.24 if attacking else (-0.20 if hurt else 0.0)
 	if opening:
 		lean = -0.22
-		draw_set_transform(Vector2.ZERO)
-		oval(pos,Vector2(45,16),Color(BLUE,0.5))
-		draw_arc(pos,37,-PI/2,-PI/2+TAU*minf(1,game.ai_time/0.52),36,PAPER,4,true)
 	if boss and game.ai==Rules.Ai.FEINT:
 		lean = 0.33
 	if singing:
@@ -380,6 +485,11 @@ func bird(me: bool) -> void:
 	draw_line(Vector2(4,-12),Vector2(35,-7),INK,11)
 	draw_line(Vector2(4,-12),Vector2(35,-7),tint,7)
 	draw_set_transform(Vector2.ZERO)
+	_bird_cues(me,pos,0.0,side,scale_b,winding,opening,boss)
+
+func _bird_cues(me: bool, foot: Vector2, lift: float, side: float, scale_b: float, winding: bool, opening: bool, boss: bool) -> void:
+	var pos := foot-Vector2(0,lift)
+	var ready: bool = game.phase==Rules.Phase.READY
 	if ready and (me or game.practice or game.book.level()==0):
 		text_at("TU" if me else game.name_of_rival(),pos.x,pos.y-112*scale_b,20,INK)
 	if winding:
@@ -398,8 +508,8 @@ func bird(me: bool) -> void:
 		draw_rect(Rect2(label-Vector2(54,16),Vector2(108,30)),INK)
 		text_at(hint,label.x,label.y+5,16,BLUE)
 	if me and game.move==Rules.Move.CROW:
-		draw_arc(pos,44,-PI/2,-PI/2+TAU*(1.0-game.move_time/game.song_duration),48,PAPER,5,true)
-	if me and song_flash>0:
+		draw_arc(foot,44,-PI/2,-PI/2+TAU*(1.0-game.move_time/game.song_duration),48,PAPER,5,true)
+	if me and song_flash>0 and not calm:
 		for i in 2:
 			draw_arc(pos+Vector2(15*side,-66),35+(0.48-song_flash)*166+i*16,0,TAU,50,Color(PAPER,song_flash*2),4,true)
 
@@ -433,8 +543,8 @@ func _crowd() -> void:
 		for i in 15:
 			var y := 126.0 + i*37
 			var x := 38.0 + i%2*68 + pow((y-360)/233,2)*76
-			var beat: float = clock*3.5+i*2.7+side
-			var hop := sin(beat)*2 - absf(sin(clock*12+i*0.52))*volume*21
+			var beat: float = (0.0 if calm else clock*3.5)+i*2.7+side
+			var hop := 0.0 if calm else sin(beat)*2 - absf(sin(clock*12+i*0.52))*volume*21
 			var body: Color = palette[(i*3+side+1)%5]
 			var scarf := Color("218989") if side<0 else Color("ad3e33")
 			var look := clampf((screen(game.player).y-y)*0.03,-5,5)
@@ -495,9 +605,16 @@ func _purse() -> void:
 	if game.practice:
 		text_at("ALLENAMENTO",1120,34,17,VIOLET)
 	else:
-		text_at(("PORTO" if game.harbor else "MULINO")+"   %d / 3" % (game.stage%3+1),1090,34,17,PAPER)
-		if game.book.mill: _badge(Vector2(1200,24),0.33,game.book.mill)
-		if game.book.port: _badge(Vector2(1241,24),0.33,game.book.port)
+		text_at("MULINO",990,32,14,MUTED if game.harbor else PAPER)
+		text_at("PORTO",1120,32,14,PAPER if game.harbor else MUTED)
+		for i in 6:
+			var at := Vector2((1158 if i>=3 else 1036)+(i%3)*18,27)
+			var beaten: bool = i<game.stage or (i==game.stage and game.phase==Rules.Phase.END and game.winner==0)
+			draw_circle(at,6,GOLD if beaten else Color("64464a"))
+			if i==game.stage:
+				draw_circle(at,7,PAPER,false,2,true)
+		if game.book.mill: _badge(Vector2(1226,24),0.33,game.book.mill)
+		if game.book.port: _badge(Vector2(1256,24),0.33,game.book.port)
 
 func _key_chip(at: Vector2, key: String, width: float, label: String, hue: Color, px: int=18) -> void:
 	draw_rect(Rect2(at.x,at.y-19,width,26),hue)
@@ -510,7 +627,7 @@ func _footer() -> void:
 	if pad:
 		items = [["LEVETTA",24,100,"Muovi"],["A",262,30,"Spingi"],["B",392,30,"Scarta"],["X",522,30,"Canta"],["Y",800,30,"Ricomincia"],["START",965,66,"Pausa"]]
 	else:
-		items = [["WASD / Frecce",24,140,"Muovi"],["J",262,30,"Spingi"],["K",392,30,"Scarta"],["L",522,30,"Canta"],["R",800,30,"Ricomincia"],["Esc",965,44,"Pausa"],["M",1105,30,"Audio "+("off" if muted else "on")]]
+		items = [["WASD / Frecce",24,140,"Muovi"],["J",262,30,"Spingi"],["K",392,30,"Scarta"],["L",522,30,"Canta"],["N",655,30,"Moto "+("off" if calm else "on")],["R",800,30,"Ricomincia"],["Esc",965,44,"Pausa"],["M",1105,30,"Audio "+("off" if muted else "on")]]
 	for i in items.size():
 		var item: Array = items[i]
 		_key_chip(Vector2(item[1],696),item[0],item[2],item[3],PAPER if i<4 else MUTED)
@@ -526,7 +643,7 @@ func _cue() -> void:
 		return
 	var at: Vector2 = screen(game.rival)
 	# Lato opposto alla mira, per non coprire il giocatore.
-	at.y += -118.0 if game.aim.y>=0.0 else 56.0
+	at.y += -134.0 if game.aim.y>=0.0 else 56.0
 	at.x = minf(maxf(at.x,96.0),1184.0)
 	at.y = minf(maxf(at.y,96.0),640.0)
 	var key := ("A" if pad else "J") if push else ("B" if pad else "K")
@@ -585,8 +702,9 @@ func _ready_hints() -> void:
 
 
 func _draw() -> void:
-	position = Vector2(sin(clock*117),cos(clock*137))*shake*31
-	_crowd()
+	position = Vector2.ZERO if calm else Vector2(sin(clock*117),cos(clock*137))*shake*31
+	if game.harbor:
+		_crowd()
 	if game.ai in [Rules.Ai.AIM, Rules.Ai.FEINT, Rules.Ai.REAIM, Rules.Ai.LOCK] and game.phase == Rules.Phase.PLAY:
 		var locked: bool = game.ai == Rules.Ai.LOCK
 		var start := screen(game.rival)
@@ -608,9 +726,9 @@ func _draw() -> void:
 	if game.phase in [Rules.Phase.POINT, Rules.Phase.END]:
 		for pos: Vector2 in [game.player,game.rival]:
 			if pos.length() > Rules.RADIUS:
-				draw_arc(screen(pos),22+sin(clock*10)*5,0,TAU,32,PAPER,4,true)
+				draw_arc(screen(pos),22+(0.0 if calm else sin(clock*10)*5),0,TAU,32,PAPER,4,true)
 	for p in particles:
-		if p[2] > 0.0:
+		if p[2] > 0.0 and not calm:
 			draw_circle(p[0],p[2]*16,Color("fff0b0",minf(p[2]*4,1)))
 	_cue()
 	draw_rect(Rect2(-8,-8,1296,62),INK)
@@ -624,7 +742,7 @@ func _draw() -> void:
 			draw_circle(center,12,(BLUE if i==0 else rival_color) if game.scores[i]>j else Color("64464a"))
 			draw_circle(center,12,PAPER,false,2,true)
 			if game.phase==Rules.Phase.POINT and game.winner==i and j==game.scores[i]-1:
-				draw_arc(center,17+sin(clock*10)*2,0,TAU,32,GOLD,3,true)
+				draw_arc(center,17+(0.0 if calm else sin(clock*10)*2),0,TAU,32,GOLD,3,true)
 	text_at("GALLICUS",640,36,24)
 	draw_rect(Rect2(-8,662,1296,68),INK)
 	_footer()
@@ -650,7 +768,7 @@ func _draw() -> void:
 			info += ("   •   " if info!="" else "")+"Rivincita +2"
 		if game.medal and not paused:
 			_badge(Vector2(640,152),1.12,game.medal)
-			for i in 76:
+			for i in (0 if calm else 76):
 				var p := Vector2(30+i*97%1220,55+fmod(i*149+clock*(82+i%7*17),600))
 				if absf(p.x-640)>300:
 					draw_line(p,p+Vector2(5,9).rotated(clock*3+i),[GOLD,BLUE,RED,PAPER][i%4],5)
@@ -665,6 +783,7 @@ func _draw() -> void:
 		text_at(hint,640,431,23)
 		if paused:
 			text_at("Punti 1 moneta per incassarne %d se vinci." % game.reward if game.coins>0 or game.bet!=Rules.Bet.NONE else "Canta per provocare un attacco.",640,465,16)
+			text_at("N   Moto ridotto: "+("sì" if calm else "no"),640,488,16,BLUE)
 		elif game.unlocked:
 			text_at("Nuovo stile   •   "+Book.STYLES[game.unlocked],640,465,18,BLUE)
 		elif game.medal==1:

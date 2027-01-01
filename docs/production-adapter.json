@@ -1,0 +1,67 @@
+{
+  "kind": "gameforge_project_adapter",
+  "version": 1,
+  "policy": {
+    "repository": "Faratas410/GameForge-Tool",
+    "contract": "gameforge_production_contract",
+    "contract_version": 1,
+    "guide": "docs/CONTRATTO_PRODUZIONE.md",
+    "guard": "PlaytestStudio/production_guard.py",
+    "revision": "resolve approved main at dispatch; no implicit fallback"
+  },
+  "repository": "Faratas410/Gallicus",
+  "title_id": "T14",
+  "active_direction": "Active approved work is fictional Cerchio dei galli separate arcade toy mode in prototipi/cerchio, GIOCA_CERCHIO.cmd, 2 piazze/6 rivals baseline; retain campaign ending Absence of Register as archived distinct route. Preserve saves of both, no mixing or deletion.",
+  "base_resolution": "verify authorized origin and resolve current main full commit at dispatch",
+  "default_allow": [],
+  "scope_rule": "explicit exact path allowlist, parallel scopes disjoint, protected paths require explicit mandate; out-of-scope change HOLD",
+  "authority_reference": "docs/testing.md",
+  "qa": {
+    "commands_and_scope": "Godot 4.7.2; isolated Cerchio project and targeted test scripts; docs/testing.md for old campaign CI when changed; actual toy combat, progression, same-shot animation and audio, native/human and Steam separately. prototipi/cerchio/verifica.gd and test_roster.",
+    "gates": [
+      "source",
+      "runtime",
+      "native",
+      "visual",
+      "human"
+    ],
+    "default_required": [
+      "source",
+      "runtime"
+    ],
+    "release_required": [
+      "source",
+      "runtime",
+      "native"
+    ],
+    "human_required_when_product_acceptance": true,
+    "visual_required_when_visual_or_animation": true,
+    "native_evidence_contract": "windows_package_trial v1; actual package and archive required"
+  },
+  "evidence": {
+    "source": "test_report",
+    "runtime": "runtime_report",
+    "visual": [
+      "game_capture_before",
+      "game_capture_after"
+    ],
+    "animation": "contact_geometry",
+    "audio": "game_audio",
+    "human": "human_verdict",
+    "native": "windows_package_trial",
+    "same_shot": true,
+    "no_mock_as_runtime": true
+  },
+  "protected_paths": [
+    "prototipi/cerchio/project.godot",
+    "project.godot",
+    "GIOCA_CERCHIO.cmd",
+    "docs/PROPOSTA_GALLICUS_ARENA.md"
+  ],
+  "protected_profiles_and_assets": [
+    "legacy campaign/source/assets/saves, Cerchio progress and original art/audio, both profiles separate"
+  ],
+  "retention": "no actual profiles, original saves/assets, external proof/privacy or ignored data touched; never global edits; 10 GiB floor",
+  "release": "one launcher; checked rollback; exact separate approval, not automatic publication",
+  "is_task_contract": false
+}

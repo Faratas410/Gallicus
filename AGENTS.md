@@ -1,4 +1,10 @@
-﻿# Agent Rules (Repository-Local)
+# Agent Rules (Repository-Local)
+
+## Standard produttivo condiviso v1
+
+Policy canonica nel repo Faratas410/GameForge-Tool: AGENTS.md, docs/CONTRATTO_PRODUZIONE.md, PlaytestStudio/production_guard.py, revisione approvata. Il [profilo locale](docs/production-adapter.json) contiene riferimenti del titolo, non è un incarico attivo. Prima di ogni dispatch verifica remoto autorizzato e base esatta, dichiara contratto gameforge_production_contract v1, percorsi minimi e disgiunti, ruoli e quote; nessuna azione esterna o spesa implicita. Il mandato governa l'ambito; diritti, salvataggi, autorizzazioni e regole locali più restrittive sono vincolanti. Il perimetro 2D/2.5D GameForge non si estende automaticamente a questo gioco.
+
+Sorgente, runtime, native, visual, human distinti; mock/concept non sono runtime. Catture solo del gioco, con consenso e slot idoneo, stessa inquadratura e profilo isolato; niente registrazione, desktop o profili privati. Asset originali o licenza verificata e impronta; Poly Haven CC0 preferito, Mixamo non open-source: niente raw redistribuzione né uso per AI training/test, diritti incerti HOLD. Effetti e colonne sonore generati originali solo con Astra e Sound; registrazioni autorizzate con provenienza, niente sostituzione procedurale. Una consegna conserva salvataggi, rollback e un solo launcher; pubblicazione distinta; non dichiarare PASS per gate mancanti. Nessuna nuova esecuzione sotto 10 GiB liberi; non cancellare per anzianità.
 
 These rules apply to all coding agents working in this repository.
 
@@ -6,19 +12,19 @@ These rules apply to all coding agents working in this repository.
 
 - Official project: Gallicus 2.0.
 - Stack: Godot 4.7.2, GDScript, Python CI helpers.
-- Active game target: Gallicus 1.0, a finite ritual campaign ending in the Absence of Register.
+- Active authorized direction: Cerchio dei galli, separate fictional toy arcade project at prototipi/cerchio, GIOCA_CERCHIO.cmd. The older finite ritual campaign ending in the Absence of Register is preserved separately, not the current active direction.
 - Release surface: Windows x64 in Italian, English, and Spanish; Linux is the canonical CI surface.
 - Distribution target: Steam publication; follow `docs/steam_release.md` without treating local export or product signoff as publication.
 - Development progress is tracked through named roadmap stages, not intermediate product versions.
-- Current gameplay authority must not move: `RunManager` owns flow, `GameEvents` is the event bus, UI is reactive.
+- Within the legacy campaign, RunManager owns flow, GameEvents the event bus, and UI is reactive. Cerchio retains its own albo/cortile state and separate save; do not merge authorities or profiles.
 - Core gameplay, phase ownership, save flow, signal contracts, and canon rules may not be changed during documentation-only work.
 
 ## Local Delivery Workflow
 
 - Agents must leave completed and verified changes in the local working tree by default.
-- Agents work directly on the local `main` branch by default and must not create or switch to feature branches unless the user explicitly requests it.
+- Agents normally use an isolated exact-base candidate for a task; do not edit the live local main or create/switch refs unless explicitly authorized.
 - Agents must not create commits, push any ref, open pull requests, mark pull requests ready, or merge them unless the user explicitly requests that specific action.
-- The user reviews, commits, and pushes local changes manually from `main` with GitHub Desktop.
+- The user or explicitly authorized operator reviews and publishes the exact verified change. No implicit commit/push.
 - Final handoff must list the changed files and the verification performed.
 
 ## Documentation Operating System
@@ -43,7 +49,7 @@ These rules apply to all coding agents working in this repository.
 
 ## Documentation-Only Patch Rule
 
-- Documentation-only work may edit `AGENTS.md`, `docs/**`, and root status/checklist markdown.
+- Documentation-only work may edit AGENTS.md, the project-local CLAUDE.md shim, docs/** and root status/checklist markdown.
 - It must not edit `scripts/**`, `scenes/**`, `assets/**`, `data/**`, `.github/**`, or `project.godot`.
 - It must finish with docs reference validation and mojibake scan.
 

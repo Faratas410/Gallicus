@@ -19,6 +19,18 @@ These rules apply to all coding agents working in this repository.
 - Within the legacy campaign, RunManager owns flow, GameEvents the event bus, and UI is reactive. Cerchio retains its own albo/cortile state and separate save; do not merge authorities or profiles.
 - Core gameplay, phase ownership, save flow, signal contracts, and canon rules may not be changed during documentation-only work.
 
+## Cerchio Contract And Checks
+
+- READY ignores only axes still held from the previous screen. A new axis, the opposite direction or a fresh press works at once. The active stake stays visible as text, and the result reports a withdrawn or broken promise.
+- FEINT, REAIM and LOCK keep distinct poses, readable without sound. The result card must not cover the roosters.
+- `user://mulino.cfg` belongs to Cerchio only. Never read or write campaign saves from it.
+- After a change in `prototipi/cerchio`, run both checks with an isolated profile:
+  - `godot --headless --path prototipi/cerchio --script res://verifica.gd` expects `CERCHIO failures=0`.
+  - `godot --headless --path prototipi/cerchio --script res://test_roster.gd` expects `fails: 0`.
+- Changes to layout or poses also need native captures at the affected sizes.
+- **PASS:** exit 0, the expected line, no script error in the log. **FAIL:** any other result; do not change thresholds or fixtures to clear it. **HOLD:** the required evidence is missing. Physical pad, listening, performance, Porto and human comprehension stay HOLD until tested.
+- Campaign checks in `docs/testing.md` do not certify Cerchio, and the reverse.
+
 ## Local Delivery Workflow
 
 - Agents must leave completed and verified changes in the local working tree by default.

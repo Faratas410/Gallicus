@@ -1,5 +1,7 @@
 # Gallicus 2.0 · Guida al progetto
 
+> Il lavoro attuale è **Cerchio dei galli**: [avvio, comandi e prove](../README.md), [regole e proposta](PROPOSTA_GALLICUS_ARENA.md). Il resto di questa guida riguarda la campagna, conservata in standby.
+
 **L'arena dimentica. Il Registro no.** In un percorso il giocatore decide quanto rischiare per la Gloria. Attraverso molti percorsi scopre che cosa gli altri ricordano delle sue scelte. La campagna di Gallicus 1.0 termina con l'Assenza del Registro.
 
 ## Da dove ripartire

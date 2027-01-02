@@ -171,7 +171,159 @@ func test_promises() -> void:
 	m.book.cycle()
 	check(m.book.style==0,"ritorno al classico")
 
+class HeldDirectionYard:
+	extends "res://cortile.gd"
+	var fixture_direction := Vector2.ZERO
+
+	func _read_direction() -> Vector2:
+		return fixture_direction
+
+
+func send_key(view: Node, key: int, echo := false) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.pressed = true
+	event.echo = echo
+	view._input(event)
+
+
+func send_button(view: Node, button: JoyButton) -> void:
+	var event := InputEventJoypadButton.new()
+	event.button_index = button
+	event.pressed = true
+	view._input(event)
+
+
+func test_review_controls() -> void:
+	var view := HeldDirectionYard.new()
+	view.album_path = "user://verifica_review360_%s.cfg" % Time.get_ticks_usec()
+	root.add_child(view)
+	view.set_physics_process(false)
+	view.game.winner = 0
+	view.game.phase = Match.Phase.END
+	view.game.coins = 2
+	check(view._end_action()=="Sfida CINCIA","R/Y anticipano la sfida reale")
+	view.fixture_direction = Vector2(0.24,0.05)
+	send_button(view,JOY_BUTTON_A)
+	view._physics_process(DT)
+	check(view.game.phase==Match.Phase.READY,"leva oltre soglia gia tenuta: resta READY")
+	send_button(view,JOY_BUTTON_LEFT_SHOULDER)
+	send_button(view,JOY_BUTTON_RIGHT_SHOULDER)
+	check(view.game.promise==Match.Promise.ONE_DODGE and view.game.coins==1 and view.game.long_push,"scelte pad in READY")
+	view.fixture_direction = Vector2(0.12,0.0)
+	view._physics_process(DT)
+	check(view.game.phase==Match.Phase.READY,"leva sotto soglia: non parte")
+	view.fixture_direction = Vector2(0.25,0.0)
+	view._physics_process(DT)
+	check(view.game.phase==Match.Phase.PLAY,"nuovo attraversamento della soglia")
+	view.game.phase = Match.Phase.END
+	view.game.winner = 1
+	view.fixture_direction = Vector2(0.24,0.05)
+	send_button(view,JOY_BUTTON_A)
+	view.fixture_direction = Vector2(0.24,0.28)
+	view._physics_process(DT)
+	check(view.game.phase==Match.Phase.PLAY,"nuovo asse analogico oltre la deriva")
+	view.game.phase = Match.Phase.END
+	view.game.winner = 1
+	view.fixture_direction = Vector2.ZERO
+	send_key(view,KEY_ENTER)
+	view._physics_process(DT)
+	check(view.game.phase==Match.Phase.READY,"READY senza asse preesistente")
+	send_key(view,KEY_J,true)
+	view._physics_process(DT)
+	check(view.game.phase==Match.Phase.READY,"echo non avvia")
+	send_key(view,KEY_J)
+	view._physics_process(DT)
+	check(view.game.phase==Match.Phase.PLAY and view.game.move==Match.Move.PUSH,"nuovo gesto senza asse")
+	send_button(view,JOY_BUTTON_START)
+	send_button(view,JOY_BUTTON_LEFT_SHOULDER)
+	send_button(view,JOY_BUTTON_RIGHT_SHOULDER)
+	check(view.paused and view.calm and view.muted,"audio e moto ridotto da pad in pausa")
+	send_button(view,JOY_BUTTON_RIGHT_SHOULDER)
+	check(not view.calm,"stessa polarita dopo disattivazione")
+	view.game.start_day(false)
+	view.game.coins = 0
+	var original: int = view.game.promise
+	send_button(view,JOY_BUTTON_START)
+	send_key(view,KEY_Q)
+	check(view.game.promise==original,"promessa zero monete non cambia in modo invisibile")
+	view._apply_audio_state()
+	for child in view.get_children():
+		if child is AudioStreamPlayer:
+			child.stop()
+	view.queue_free()
+
+
+func test_review_double_lock() -> void:
+	var duel := Match.new()
+	duel.start_day(true,Match.Rival.MORO)
+	var cues: Array[String] = []
+	var first_point := [false]
+	var listener := func(kind: String, _position: Vector2, _direction: Vector2):
+		if not first_point[0] and kind in ["feint","lock"]:
+			cues.append(kind)
+		if kind=="point":
+			first_point[0] = true
+	duel.effect.connect(listener)
+	play_match(duel,Plan.TURN,false)
+	duel.effect.disconnect(listener)
+	check(first_point[0] and cues==["feint","lock","lock"],"finta seguita da due soli LOCK nel primo punto del Moro")
+
+
+func test_review_presentation() -> void:
+	var view := HeldDirectionYard.new()
+	view.album_path = "user://verifica_review360_presentazione_%s.cfg" % Time.get_ticks_usec()
+	root.add_child(view)
+	view.set_physics_process(false)
+	view.muted = true
+	view._apply_audio_state()
+	var m = view.game
+	m.start_day(true,Match.Rival.CINCIA)
+	check(not view._push_breaks_promise() and "punta 1" in view._stake_offer(),"spinta libera e prezzo visibile")
+	m.coins = 2
+	var losses := [0]
+	m.effect.connect(func(effect, _pos, _direction):
+		if effect=="lost": losses[0] += 1)
+	song(m)
+	check(m.coins==1 and view._push_breaks_promise() and "Posta attiva" in view._stake_offer(),"promessa attiva dopo canto")
+	m.step(DT,Vector2.ZERO,true,false)
+	for tick in 120:
+		m.step(DT,Vector2.ZERO,true,false)
+	check(m.coins==1 and losses[0]==1 and not view._push_breaks_promise(),"rottura regolata una volta")
+	for state in [Match.Phase.POINT,Match.Phase.END]:
+		for winner in [-1,0,1]:
+			for i in 8:
+				m.phase = state
+				m.winner = winner
+				m.player = Vector2.RIGHT.rotated(i*TAU/8.0)*(370.0 if winner!=0 else 220.0)
+				m.rival = -Vector2.RIGHT.rotated(i*TAU/8.0)*(370.0 if winner!=1 else 220.0)
+				var card := view._result_rect()
+				check(card.has_area() and not view._result_exclusions().any(func(area: Rect2) -> bool: return area.intersects(card)),"cartello fuori dalle sagome")
+	m.restart()
+	m.phase = Match.Phase.PLAY
+	m.grace = 0.45
+	view.fixture_direction = Vector2.ZERO
+	view._physics_process(DT)
+	check(view._pose(false,false)==view.Pose.IDLE,"nessuna corsa da fermo durante grazia")
+	view.fixture_direction = Vector2.LEFT
+	view._physics_process(DT)
+	check(view._backpedals(true) and view._pose(true,false)==view.Pose.IDLE,"arretramento con appoggio e sguardo al rivale")
+	m.ai = Match.Ai.FEINT
+	check(view._pose(false,false)==view.Pose.RECOIL,"posa finta")
+	m.ai = Match.Ai.REAIM
+	check(view._pose(false,false)==view.Pose.IDLE,"posa cambio mira")
+	m.ai = Match.Ai.LOCK
+	check(view._pose(false,false)==view.Pose.WINDUP,"posa LOCK")
+	for child in view.get_children():
+		if child is AudioStreamPlayer:
+			child.stop()
+	view.queue_free()
+
+
 func test() -> void:
+	test_review_controls()
+	test_review_presentation()
+	test_review_double_lock()
 	test_promises()
 	test_piazza()
 	test_song()
@@ -332,7 +484,15 @@ func test() -> void:
 		migrated.book.record("IL MORO",0,false,1)
 		check(migrated.book.mill==2,"ricamo conservato")
 	await create_timer(1.65).timeout
+	view.muted = true
+	view._apply_audio_state()
+	for child in view.get_children():
+		if child is AudioStreamPlayer:
+			child.stop()
+			child.stream = null
+	await create_timer(0.30).timeout
 	view.queue_free()
+	await process_frame
 	await process_frame
 	print("CERCHIO failures=",failures)
 	quit(failures)
